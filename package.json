@@ -21,6 +21,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.7.1",
     "oxlint": "^1.94.0",
+    "playwright": "^1.65.2",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
