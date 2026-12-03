@@ -40,8 +40,11 @@ export function Footer() {
           </div>
           
           <div className="border-t border-gray-800 pt-8">
-            <p className="text-gray-500 text-sm">
+            <p className="text-gray-500 text-sm mb-2">
               © {currentYear} {profile.name}. All rights reserved.
+            </p>
+            <p className="text-gray-600 text-xs">
+              * 公司名稱、客戶與內部資料恕不公開
             </p>
           </div>
         </div>

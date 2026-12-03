@@ -1,4 +1,13 @@
-import { Header, Hero, About, Skills, Experience, Projects, Footer } from './components';
+import {
+  Header,
+  Hero,
+  About,
+  Skills,
+  Projects,
+  Experience,
+  Contact,
+  Footer,
+} from './components';
 
 function App() {
   return (
@@ -8,8 +17,9 @@ function App() {
         <Hero />
         <About />
         <Skills />
-        <Experience />
         <Projects />
+        <Experience />
+        <Contact />
       </main>
       <Footer />
     </div>

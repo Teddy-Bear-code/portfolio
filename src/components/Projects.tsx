@@ -17,7 +17,7 @@ function ProjectCard({ project }: { project: Project }) {
             {project.category === 'app' && '📱'}
             {project.category === 'web' && '🌐'}
             {project.category === 'backend' && '⚙️'}
-            {project.category === 'other' && '💡'}
+            {project.category === 'tool' && '🔧'}
           </div>
         </div>
       )}
