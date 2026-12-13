@@ -1,4 +1,5 @@
 import { projects, type Project } from '../data';
+import { Link } from '../lib/Link';
 
 function ProjectCard({ project }: { project: Project }) {
   return (
@@ -7,9 +8,23 @@ function ProjectCard({ project }: { project: Project }) {
         <div className="relative h-64 bg-gray-100 overflow-hidden">
           <img
             src={project.images[0]}
-            alt={project.name}
+            alt={`${project.name} 專案截圖`}
             className="w-full h-full object-cover"
           />
+        </div>
+      ) : project.id === 'ai-office' ? (
+        <div className="relative h-64 bg-slate-900 overflow-hidden flex items-center justify-center">
+          <img
+            src="/brand/logo-192.png"
+            alt="Teddy Lee logo — Pixel Office 專案"
+            width={120}
+            height={120}
+            className="w-[120px] h-[120px]"
+            decoding="async"
+          />
+          <div className="absolute bottom-3 left-3 right-3 text-center text-xs text-slate-300 font-mono">
+            Pixel Office · 互動示範
+          </div>
         </div>
       ) : (
         <div className="relative h-64 bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center">
@@ -75,7 +90,18 @@ function ProjectCard({ project }: { project: Project }) {
           ))}
         </div>
         
-        <div className="flex gap-3 pt-4 border-t">
+        <div className="flex gap-3 pt-4 border-t flex-wrap">
+          {project.internalUrl && (
+            <Link
+              to={project.internalUrl}
+              className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1 font-medium"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+              開啟互動示範
+            </Link>
+          )}
           {project.demoUrl && (
             <span className="text-sm text-gray-600 flex items-center gap-1">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

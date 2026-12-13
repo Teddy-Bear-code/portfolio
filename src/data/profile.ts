@@ -1,4 +1,4 @@
-// Profile data for 李翰濰 (Teddy)
+// Profile data for Teddy Lee
 
 export interface Profile {
   name: string;
@@ -17,8 +17,8 @@ export interface Profile {
 }
 
 export const profile: Profile = {
-  name: '李翰濰',
-  nameEn: 'LEE, HANWEI',
+  name: 'Teddy Lee',
+  nameEn: 'Teddy Lee',
   nickname: 'Teddy',
   title: '全端工程師｜React 19 + NestJS + PostgreSQL',
   location: '台灣',

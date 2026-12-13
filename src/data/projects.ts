@@ -17,12 +17,44 @@ export interface Project {
   highlights: string[];
   images?: string[];
   demoUrl?: string;
+  internalUrl?: string;
   githubUrl?: string;
   category: 'app' | 'web' | 'backend' | 'tool';
   featured?: boolean;
 }
 
 export const projects: Project[] = [
+  // 0. Teddy's AI Company — Pixel Office (Featured showcase)
+  {
+    id: 'ai-office',
+    name: "Teddy's AI Company",
+    nameEn: 'Pixel Office',
+    tagline: '多代理人「AI 公司」像素辦公室儀表板（公開示範）',
+    description: [
+      '把多個 AI 編排成董事長室、總經理室、研發、資安、行銷等部門，以共享雲端資料夾作為共用辦公室',
+      '跨 AI 複審、老闆公文匣核准、任務卡／看板／儀表板狀態同步，並記錄坑洞與硬性護欄',
+      '公開頁為虛構資料的互動示範；真實系統為私人環境',
+    ],
+    role: '設計與實作',
+    period: '2026年',
+    technologies: [
+      'React 19',
+      'TypeScript',
+      'CSS transform 動畫',
+      'Multi-agent orchestration',
+      'Shared cloud folder',
+    ],
+    highlights: [
+      '治理：不同 AI 複審後才進老闆核准佇列；禁止未核准部署／發訊息／merge',
+      '手機 modal 捲動情境（每 2 秒取樣）：smooth 25→59、janky 26→0、背景重繪 12.8→0.9 / s',
+      '平板版面修正氣泡與名牌重疊；示範尊重 prefers-reduced-motion',
+      '組織設計取材自約十年營運與商業管理經驗',
+    ],
+    internalUrl: '/ai-office',
+    category: 'web',
+    featured: true,
+  },
+
   // 1. 呱呱帳 (Featured)
   {
     id: 'ribbill',

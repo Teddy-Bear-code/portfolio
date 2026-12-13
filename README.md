@@ -1,4 +1,4 @@
-# 李翰濰 (Teddy Lee) - 個人作品集
+# Teddy Lee - 個人作品集
 
 Full-Stack Engineer 的個人作品集網站，使用現代化技術棧打造的單頁應用程式。
 
@@ -31,7 +31,8 @@ Full-Stack Engineer 的個人作品集網站，使用現代化技術棧打造的
 │   └── index.css
 ├── public/
 │   ├── images/        # 專案圖片
-│   └── favicon.svg
+│   ├── favicon-32x32.png
+│   └── site.webmanifest
 └── index.html
 ```
 
@@ -143,4 +144,4 @@ TypeScript 設定位於：
 
 ## 📄 授權
 
-© 2026 李翰濰 (Teddy Lee). All rights reserved.
+© 2026 Teddy Lee. All rights reserved.
