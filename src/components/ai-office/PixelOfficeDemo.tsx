@@ -1,0 +1,343 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  DEMO_APPROVALS,
+  DEMO_CLIENT,
+  DEMO_PROJECTS,
+  DEMO_ROOMS,
+  DEMO_TASKS,
+  DEMO_TICKER,
+  type ApprovalItem,
+  type DemoRoom,
+  type DemoTask,
+} from '../../data/aiOfficeDemo';
+import './pixel-office.css';
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  return reduced;
+}
+
+function useDocumentVisible() {
+  const [visible, setVisible] = useState(
+    typeof document === 'undefined' ? true : document.visibilityState === 'visible',
+  );
+  useEffect(() => {
+    const onVis = () => setVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+  return visible;
+}
+
+function statusLabel(status: DemoTask['status']) {
+  switch (status) {
+    case 'todo':
+      return '待辦';
+    case 'doing':
+      return '進行中';
+    case 'review':
+      return '複審';
+    case 'done':
+      return '完成';
+  }
+}
+
+function RoomCard({
+  room,
+  bubbleIndex,
+  showBubbles,
+  reducedMotion,
+}: {
+  room: DemoRoom;
+  bubbleIndex: number;
+  showBubbles: boolean;
+  reducedMotion: boolean;
+}) {
+  const primary = room.agents[0];
+  const bubble = primary?.bubbles[bubbleIndex % primary.bubbles.length] ?? '';
+
+  return (
+    <article className="po-room" style={{ ['--room-accent' as string]: room.accent }}>
+      <header className="po-room-head">
+        <span>
+          {room.code} {room.nameZh}
+        </span>
+        <span className="po-room-en">{room.nameEn}</span>
+        {room.badge && (
+          <span
+            className={`po-room-badge${room.badge.tone === 'ok' ? ' po-room-badge--ok' : ''}`}
+          >
+            {room.badge.label}
+          </span>
+        )}
+      </header>
+      <div className="po-room-stage" aria-hidden="true">
+        <div className="po-desk" style={{ left: 18, top: 58 }} />
+        <div className="po-desk" style={{ right: 22, top: 70 }} />
+        <div className="po-plant" style={{ left: 8, bottom: 10 }} />
+        <div className="po-plant" style={{ right: 10, top: 12 }} />
+        {room.id === 'r03' && (
+          <>
+            <div className="po-server" style={{ left: 10, top: 28 }} />
+            <div className="po-server" style={{ left: 28, top: 28 }} />
+          </>
+        )}
+        {room.agents.map((agent, i) => (
+          <div
+            key={agent.id}
+            className={`po-agent ${i % 2 === 0 ? 'po-agent--a' : 'po-agent--b'}`}
+            style={{
+              left: 36 + i * 42,
+              top: 48 + (i % 2) * 8,
+              ['--agent-color' as string]: agent.color,
+              animationDelay: reducedMotion ? undefined : `${i * 0.4}s`,
+            }}
+          >
+            <div className="po-agent-name">{agent.name}</div>
+            {(room.badge?.tone === 'wait' || i === 0) && room.id !== 'r03' && (
+              <div className="po-agent-bang">!</div>
+            )}
+            <div className="po-agent-body" />
+          </div>
+        ))}
+        {showBubbles && bubble && (
+          <div className={`po-bubble${showBubbles ? ' is-visible' : ''}`}>{bubble}</div>
+        )}
+      </div>
+      <footer className="po-room-footer">
+        {room.agents.map((a) => a.roleLabel).join(' · ')} · {DEMO_CLIENT}
+      </footer>
+    </article>
+  );
+}
+
+export function PixelOfficeDemo() {
+  const reducedMotion = usePrefersReducedMotion();
+  const visible = useDocumentVisible();
+  const [soundOn, setSoundOn] = useState(false);
+  const [panel, setPanel] = useState<'office' | 'board' | 'approvals'>('office');
+  const [tasks, setTasks] = useState(DEMO_TASKS);
+  const [approvals, setApprovals] = useState(DEMO_APPROVALS);
+  const [logCount, setLogCount] = useState(42);
+  const [tickerIndex, setTickerIndex] = useState(0);
+  const [bubbleIndex, setBubbleIndex] = useState(0);
+  const [showBubbles, setShowBubbles] = useState(true);
+
+  const paused = !visible || reducedMotion;
+
+  useEffect(() => {
+    if (paused) return;
+    const tickerTimer = window.setInterval(() => {
+      setTickerIndex((i) => (i + 1) % DEMO_TICKER.length);
+    }, 3200);
+    const bubbleTimer = window.setInterval(() => {
+      setShowBubbles(false);
+      window.setTimeout(() => {
+        setBubbleIndex((i) => i + 1);
+        setShowBubbles(true);
+      }, 280);
+    }, 4200);
+    return () => {
+      window.clearInterval(tickerTimer);
+      window.clearInterval(bubbleTimer);
+    };
+  }, [paused]);
+
+  const doneCount = useMemo(
+    () => tasks.filter((t) => t.status === 'done').length,
+    [tasks],
+  );
+
+  const decide = (item: ApprovalItem, approved: boolean) => {
+    setApprovals((prev) => prev.filter((a) => a.id !== item.id));
+    setLogCount((n) => n + 1);
+    if (approved) {
+      setTasks((prev) =>
+        prev.map((t) =>
+          item.title.toLowerCase().includes('landing') && t.id === 'D001-T01'
+            ? { ...t, status: 'done' as const }
+            : item.title.toLowerCase().includes('checkout') && t.id === 'D001-T02'
+              ? { ...t, status: 'review' as const }
+              : t,
+        ),
+      );
+    }
+  };
+
+  return (
+    <div
+      className={`pixel-office${paused ? ' is-paused' : ''}`}
+      role="region"
+      aria-label="Teddy's AI Company Pixel Office 互動示範"
+    >
+      <div className="po-bar">
+        <div className="po-title">Teddy的AI公司 · Pixel Office（Demo）</div>
+        <span className="po-chip po-chip--log">
+          任務日誌 {doneCount + 12}/{tasks.length + 12} · log {logCount}
+        </span>
+        <span className="po-chip po-chip--queue">公文匣 {approvals.length}</span>
+        <span className="po-chip po-chip--wait">等你 {approvals.length + 1}</span>
+        <button
+          type="button"
+          className="po-chip po-chip--btn"
+          aria-pressed={panel === 'board'}
+          onClick={() => setPanel((p) => (p === 'board' ? 'office' : 'board'))}
+        >
+          任務看板
+        </button>
+        <button
+          type="button"
+          className="po-chip po-chip--btn"
+          aria-pressed={panel === 'approvals'}
+          onClick={() => setPanel((p) => (p === 'approvals' ? 'office' : 'approvals'))}
+        >
+          決策牆
+        </button>
+        <button
+          type="button"
+          className="po-chip po-chip--btn"
+          aria-pressed={soundOn}
+          onClick={() => setSoundOn((v) => !v)}
+        >
+          音效：{soundOn ? '開（示意）' : '關'}
+        </button>
+        <p className="po-hint">
+          點「任務看板 / 決策牆」切換本機示範狀態。點員工「!」房間可看輪播氣泡。資料皆為虛構。
+        </p>
+      </div>
+
+      <div className="po-mid">
+        <div className="po-panel" style={{ borderColor: '#92400e' }}>
+          <h3>公司狀態</h3>
+          <p style={{ margin: 0, fontSize: '0.72rem' }}>
+            {DEMO_CLIENT}
+            <br />
+            <span style={{ color: '#94a3b8' }}>示範更新 · 本機時間</span>
+          </p>
+        </div>
+        <div className="po-panel">
+          <h3>專案進度</h3>
+          <div className="po-progress">
+            {DEMO_PROJECTS.map((p) => (
+              <div key={p.id} className="po-progress-row">
+                <span>
+                  {p.id} {p.name}
+                </span>
+                <div className="po-progress-track" aria-hidden="true">
+                  <div
+                    className="po-progress-fill"
+                    style={{ transform: `scaleX(${p.progress / 100})`, width: '100%' }}
+                  />
+                </div>
+                <span>{p.progress}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="po-panel">
+          <h3>最新動態</h3>
+          <div className="po-ticker" aria-live="polite">
+            <div className={`po-ticker-inner is-active`} key={tickerIndex}>
+              {DEMO_TICKER[tickerIndex]}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {panel === 'office' && (
+        <div className="po-grid">
+          {DEMO_ROOMS.map((room) => (
+            <RoomCard
+              key={room.id}
+              room={room}
+              bubbleIndex={bubbleIndex}
+              showBubbles={showBubbles || reducedMotion}
+              reducedMotion={reducedMotion}
+            />
+          ))}
+        </div>
+      )}
+
+      {panel === 'board' && (
+        <div className="po-side">
+          <div className="po-panel">
+            <h3>任務看板（虛構）</h3>
+            <ul className="po-board-list">
+              {tasks.map((task) => (
+                <li key={task.id} className="po-board-item">
+                  <div>
+                    <strong>{task.id}</strong> {task.title}
+                  </div>
+                  <div>
+                    <span className={`po-status po-status--${task.status}`}>
+                      {statusLabel(task.status)}
+                    </span>{' '}
+                    · {task.owner}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="po-panel">
+            <h3>同步說明</h3>
+            <p style={{ margin: 0, fontSize: '0.7rem', color: '#cbd5e1' }}>
+              狀態會同步到任務卡、看板與儀表板。此示範只改 React
+              state，不會發網路請求、也不會寫入外部系統。
+            </p>
+          </div>
+        </div>
+      )}
+
+      {panel === 'approvals' && (
+        <div className="po-side">
+          <div className="po-panel">
+            <h3>公文匣 / 核准佇列</h3>
+            {approvals.length === 0 ? (
+              <p className="po-empty">佇列已清空（示範）。可重新整理頁面重置。</p>
+            ) : (
+              <ul className="po-approval-list">
+                {approvals.map((item) => (
+                  <li key={item.id} className="po-approval-item">
+                    <div>
+                      <strong>{item.title}</strong>
+                    </div>
+                    <div style={{ color: '#94a3b8' }}>{item.from}</div>
+                    <div>{item.summary}</div>
+                    <div className="po-approval-actions">
+                      <button type="button" className="approve" onClick={() => decide(item, true)}>
+                        核准（示範）
+                      </button>
+                      <button type="button" className="reject" onClick={() => decide(item, false)}>
+                        退回（示範）
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="po-panel">
+            <h3>硬性護欄（示意）</h3>
+            <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.7rem' }}>
+              <li>不部署、不對外發訊息、不 merge（需明確核准）</li>
+              <li>未定價格標為 TBD</li>
+              <li>自審不算通過，必須不同 AI 複審</li>
+            </ul>
+          </div>
+        </div>
+      )}
+
+      <p className="po-demo-note">
+        此為作品集公開示範：角色名稱與任務皆為虛構；真實系統為私人環境，畫面僅供風格參考，未提交任何私有截圖或資料。
+        {soundOn ? ' 音效開關僅改變本機 UI 狀態，不會播放音訊檔。' : ''}
+      </p>
+    </div>
+  );
+}

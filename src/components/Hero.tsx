@@ -1,4 +1,5 @@
 import { profile } from '../data';
+import { Link } from '../lib/router';
 
 export function Hero() {
   return (
@@ -6,16 +7,18 @@ export function Hero() {
       <div className="container mx-auto px-4 py-20">
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-8 animate-fade-in">
-            <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg">
-              {profile.name[0]}
-            </div>
+            <img
+              src="/brand/logo-192.webp"
+              alt="Teddy Lee logo — bear head with coding brackets and T_"
+              width={128}
+              height={128}
+              className="w-32 h-32 mx-auto mb-6 rounded-2xl shadow-lg bg-slate-900/5 p-2"
+              decoding="async"
+            />
           </div>
           
           <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-4 animate-slide-up">
             {profile.name}
-            <span className="text-gray-600 text-3xl md:text-4xl block mt-2">
-              {profile.nameEn} / {profile.nickname}
-            </span>
           </h1>
           
           <p className="text-2xl md:text-3xl text-gray-700 mb-6 animate-slide-up-delay">
@@ -33,6 +36,12 @@ export function Hero() {
             >
               看作品
             </a>
+            <Link
+              to="/ai-office"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-800 text-white rounded-lg hover:bg-slate-900 transition-colors"
+            >
+              Pixel Office 展示
+            </Link>
             {profile.links.appStore && (
               <a
                 href={profile.links.appStore}

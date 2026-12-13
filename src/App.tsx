@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   Header,
   Hero,
@@ -8,8 +9,10 @@ import {
   Contact,
   Footer,
 } from './components';
+import { AiOfficePage } from './pages/AiOfficePage';
+import { RouterProvider, useRouter } from './lib/router';
 
-function App() {
+function HomePage() {
   return (
     <div className="min-h-screen">
       <Header />
@@ -23,6 +26,37 @@ function App() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+function AppRoutes() {
+  const { path } = useRouter();
+
+  useEffect(() => {
+    if (path === '/') {
+      const hash = window.location.hash.replace('#', '');
+      if (hash) {
+        requestAnimationFrame(() => {
+          document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+        });
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [path]);
+
+  if (path === '/ai-office') {
+    return <AiOfficePage />;
+  }
+
+  return <HomePage />;
+}
+
+function App() {
+  return (
+    <RouterProvider>
+      <AppRoutes />
+    </RouterProvider>
   );
 }
 

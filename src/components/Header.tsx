@@ -1,7 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type MouseEvent } from 'react';
 import { profile } from '../data';
+import { Link } from '../lib/router';
+import { navigate } from '../lib/navigate';
 
-export function Header() {
+type HeaderProps = {
+  variant?: 'home' | 'page';
+};
+
+export function Header({ variant = 'home' }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -12,13 +18,35 @@ export function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navItems = [
-    { label: '關於我', href: '#about' },
-    { label: '技能', href: '#skills' },
-    { label: '作品', href: '#projects' },
-    { label: '經歷', href: '#experience' },
-    { label: '聯絡', href: '#contact' },
-  ];
+  const navItems =
+    variant === 'home'
+      ? [
+          { label: '關於我', href: '#about' },
+          { label: '技能', href: '#skills' },
+          { label: '作品', href: '#projects' },
+          { label: '經歷', href: '#experience' },
+          { label: '聯絡', href: '#contact' },
+        ]
+      : [
+          { label: '回首頁', href: '/' },
+          { label: '作品', href: '/#projects' },
+        ];
+
+  const handleNavClick = (href: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (href.startsWith('/#')) {
+      e.preventDefault();
+      navigate('/');
+      requestAnimationFrame(() => {
+        const id = href.slice(2);
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      });
+      return;
+    }
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <header
@@ -28,19 +56,41 @@ export function Header() {
     >
       <nav className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <a href="#" className="text-xl font-bold text-gray-900">
-            Teddy Lee
-          </a>
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 text-xl font-bold text-gray-900"
+            aria-label="Teddy Lee — 回首頁"
+          >
+            <img
+              src="/brand/logo-64.png"
+              alt="Teddy Lee logo"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-md"
+              decoding="async"
+            />
+            <span>Teddy Lee</span>
+          </Link>
           <div className="hidden md:flex items-center gap-6">
             <ul className="flex items-center gap-6">
               {navItems.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="text-gray-700 hover:text-blue-600 transition-colors"
-                  >
-                    {item.label}
-                  </a>
+                  {item.href.startsWith('/') && !item.href.startsWith('/#') ? (
+                    <Link
+                      to={item.href}
+                      className="text-gray-700 hover:text-blue-600 transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={item.href}
+                      onClick={handleNavClick(item.href)}
+                      className="text-gray-700 hover:text-blue-600 transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
