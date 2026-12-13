@@ -133,7 +133,7 @@ export function AiOfficePage() {
 
               <div className="pt-2">
                 <Link
-                  to="/#projects"
+                  to="/#work"
                   className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium"
                 >
                   ← 回到作品列表

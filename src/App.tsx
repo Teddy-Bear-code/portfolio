@@ -1,39 +1,8 @@
 import { useEffect } from 'react';
-import {
-  Header,
-  Hero,
-  About,
-  Skills,
-  Projects,
-  Experience,
-  Contact,
-  Footer,
-} from './components';
+import { HomePage } from './pages/HomePage';
 import { AiOfficePage } from './pages/AiOfficePage';
 import { RouterProvider } from './lib/RouterProvider';
 import { useRouter } from './lib/useRouter';
-import { applyDocumentMeta } from './lib/documentMeta';
-
-function HomePage() {
-  useEffect(() => {
-    applyDocumentMeta('/');
-  }, []);
-
-  return (
-    <div className="min-h-screen">
-      <Header />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
-  );
-}
 
 function AppRoutes() {
   const { path } = useRouter();

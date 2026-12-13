@@ -29,7 +29,7 @@ export function Header({ variant = 'home' }: HeaderProps) {
         ]
       : [
           { label: '回首頁', href: '/' },
-          { label: '作品', href: '/#projects' },
+          { label: '作品', href: '/#work' },
         ];
 
   const handleNavClick = (href: string) => (e: MouseEvent<HTMLAnchorElement>) => {
