@@ -142,6 +142,24 @@ export function HomePage() {
     }
   }, [lang]);
 
+  // 疊卡在螢幕不夠高時，讓卡片底部仍留在畫面內，不會被下一張蓋住看不到
+  useEffect(() => {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.pg .pj'));
+    if (!cards.length) return;
+    const fit = () => {
+      const vh = window.innerHeight;
+      for (const el of cards) el.style.setProperty('--fit', `${vh - el.offsetHeight - 16}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    cards.forEach((el) => ro.observe(el));
+    window.addEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
+
   const toggleLang = useCallback(() => setLang((l) => (l === 'zh' ? 'en' : 'zh')), []);
 
   return (
@@ -168,7 +186,7 @@ export function HomePage() {
       </header>
 
       <section className="sky" id="top">
-      <div className="cloud drift" style={{ width: '180px', height: '44px', left: '6%', top: '150px' }}></div>
+      <div className="cloud drift" style={{ width: '180px', height: '44px', left: '4%', top: '84px' }}></div>
       <div className="cloud drift" style={{ width: '120px', height: '30px', left: '40%', top: '110px', opacity: '.6', animationDuration: '80s' }}></div>
       <div className="cloud drift" style={{ width: '220px', height: '52px', right: '4%', top: '210px', opacity: '.7', animationDuration: '70s' }}></div>
       <div className="wrap hero">
