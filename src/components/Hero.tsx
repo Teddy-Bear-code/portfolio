@@ -1,5 +1,5 @@
 import { profile } from '../data';
-import { Link } from '../lib/router';
+import { Link } from '../lib/Link';
 
 export function Hero() {
   return (
@@ -8,7 +8,9 @@ export function Hero() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-8 animate-fade-in">
             <img
-              src="/brand/logo-192.webp"
+              src="/brand/logo-192.png"
+              srcSet="/brand/logo-192.png 192w, /logo.png 512w"
+              sizes="128px"
               alt="Teddy Lee logo — bear head with coding brackets and T_"
               width={128}
               height={128}

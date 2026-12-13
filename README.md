@@ -31,7 +31,8 @@ Full-Stack Engineer 的個人作品集網站，使用現代化技術棧打造的
 │   └── index.css
 ├── public/
 │   ├── images/        # 專案圖片
-│   └── favicon.svg
+│   ├── favicon-32x32.png
+│   └── site.webmanifest
 └── index.html
 ```
 

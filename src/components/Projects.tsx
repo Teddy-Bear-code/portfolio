@@ -1,5 +1,5 @@
 import { projects, type Project } from '../data';
-import { Link } from '../lib/router';
+import { Link } from '../lib/Link';
 
 function ProjectCard({ project }: { project: Project }) {
   return (
@@ -15,7 +15,7 @@ function ProjectCard({ project }: { project: Project }) {
       ) : project.id === 'ai-office' ? (
         <div className="relative h-64 bg-slate-900 overflow-hidden flex items-center justify-center">
           <img
-            src="/brand/logo-192.webp"
+            src="/brand/logo-192.png"
             alt="Teddy Lee logo — Pixel Office 專案"
             width={120}
             height={120}

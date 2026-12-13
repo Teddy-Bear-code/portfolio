@@ -1,8 +1,14 @@
+import { useEffect } from 'react';
 import { Header, Footer } from '../components';
 import { PixelOfficeDemo } from '../components/ai-office/PixelOfficeDemo';
-import { Link } from '../lib/router';
+import { Link } from '../lib/Link';
+import { applyDocumentMeta } from '../lib/documentMeta';
 
 export function AiOfficePage() {
+  useEffect(() => {
+    applyDocumentMeta('/ai-office');
+  }, []);
+
   return (
     <div className="min-h-screen bg-slate-50">
       <Header variant="page" />
@@ -39,7 +45,7 @@ export function AiOfficePage() {
                 <h2 className="text-2xl font-bold text-gray-900 mb-3">這是什麼</h2>
                 <p className="leading-relaxed">
                   Teddy 編排多個 AI 代理人，各自扮演董事長室、總經理室、研發、資安、行銷、業務、財務、數據成長等部門。
-                  共用辦公室以 Google Drive 作為協作中樞；任務卡、任務看板與像素儀表板同步顯示狀態。
+                  共用辦公室以共享雲端資料夾（shared cloud folder）作為協作中樞；任務卡、任務看板與像素儀表板同步顯示狀態。
                   老闆透過公文匣／核准佇列做最終決策。
                 </p>
               </div>
@@ -64,10 +70,15 @@ export function AiOfficePage() {
               <div>
                 <h2 className="text-2xl font-bold text-gray-900 mb-3">儀表板效能與版面</h2>
                 <p className="leading-relaxed mb-3">
-                  真實儀表板曾做過效能與平板版面修正（含手機 modal 捲動測試）。量測結果：
+                  真實儀表板曾做過效能與平板版面修正。下列數字來自
+                  <strong>手機 modal 捲動情境（每 2 秒取樣）</strong>
+                  的量測，不是整站／整儀表板的綜合分數：
                 </p>
                 <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
                   <table className="min-w-full text-sm">
+                    <caption className="text-left px-4 py-2 text-gray-600 bg-gray-50">
+                      手機 modal 捲動情境（每 2 秒取樣）
+                    </caption>
                     <thead className="bg-gray-50 text-left">
                       <tr>
                         <th className="px-4 py-2 font-semibold">指標</th>
@@ -95,7 +106,7 @@ export function AiOfficePage() {
                   </table>
                 </div>
                 <p className="leading-relaxed mt-3 text-gray-700">
-                  另外修正平板寬度下氣泡與名牌重疊的問題。本頁示範以 CSS{' '}
+                  另外修正平板寬度下氣泡與名牌重疊的問題（本頁公開示範亦維持各寬度無重疊）。示範以 CSS{' '}
                   <code className="text-sm bg-gray-100 px-1 rounded">transform</code> /{' '}
                   <code className="text-sm bg-gray-100 px-1 rounded">opacity</code>{' '}
                   動畫，並在分頁隱藏或{' '}

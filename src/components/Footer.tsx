@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { profile } from '../data';
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  const [currentYear] = useState(() => new Date().getFullYear());
 
   return (
     <footer className="bg-gray-900 text-white py-12">
@@ -9,7 +10,7 @@ export function Footer() {
         <div className="max-w-4xl mx-auto text-center">
           <div className="flex items-center justify-center gap-3 mb-4">
             <img
-              src="/brand/logo-64.png"
+              src="/brand/logo-128.png"
               alt="Teddy Lee logo"
               width={40}
               height={40}

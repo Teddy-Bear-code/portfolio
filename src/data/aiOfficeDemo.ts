@@ -1,23 +1,13 @@
 /** Fictional demo data only — no real client, pricing, or private ops content. */
 
-export type AgentRole =
-  | 'chairman'
-  | 'gm'
-  | 'rd'
-  | 'it'
-  | 'marketing'
-  | 'sales'
-  | 'finance'
-  | 'qa'
-  | 'security'
-  | 'growth';
-
 export interface DemoAgent {
   id: string;
   name: string;
   roleLabel: string;
   color: string;
   bubbles: string[];
+  /** Show "!" when this agent has a pending approval/review item */
+  pendingKey?: 'approvals' | 'review-copy' | 'security-review';
 }
 
 export interface DemoRoom {
@@ -42,6 +32,8 @@ export interface ApprovalItem {
   title: string;
   from: string;
   summary: string;
+  taskId: string;
+  nextStatus: DemoTask['status'];
 }
 
 export const DEMO_CLIENT = 'Demo Skincare Co.';
@@ -99,12 +91,16 @@ export const DEMO_APPROVALS: ApprovalItem[] = [
     title: 'Landing page copy v2',
     from: '行銷部 → 品管部複審',
     summary: 'Demo Skincare Co. 首頁三句主文案（虛構示範）',
+    taskId: 'D001-T01',
+    nextStatus: 'done',
   },
   {
     id: 'AQ-02',
     title: 'Checkout threat notes',
     from: '資安部 → 研發部複審',
     summary: '結帳流程風險清單；未定價欄位維持 TBD',
+    taskId: 'D001-T02',
+    nextStatus: 'review',
   },
 ];
 
@@ -123,6 +119,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         roleLabel: '董事長',
         color: '#fbbf24',
         bubbles: ['審核示範公文匣', '治理規則：跨 AI 複審', '示範資料，非正式營運'],
+        pendingKey: 'approvals',
       },
     ],
   },
@@ -195,6 +192,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         roleLabel: '行銷',
         color: '#f472b6',
         bubbles: ['Draft landing page copy', '交品管跨模型複審', '不自行核准上線'],
+        pendingKey: 'review-copy',
       },
     ],
   },
@@ -260,6 +258,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         roleLabel: '資安',
         color: '#f87171',
         bubbles: ['Security review of checkout', '禁止未核准 merge', '禁止未核准部署'],
+        pendingKey: 'security-review',
       },
     ],
   },

@@ -114,7 +114,7 @@ git push
 dist/
 ├── index.html          # 主頁面
 ├── assets/            # 建置後的 CSS 和 JS（帶 hash）
-├── favicon.svg        # 網站圖示
+├── favicon-32x32.png  # 網站圖示
 └── images/           # 專案圖片（需手動放入 public/images/）
 ```
 

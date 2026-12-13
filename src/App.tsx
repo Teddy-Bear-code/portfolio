@@ -10,9 +10,15 @@ import {
   Footer,
 } from './components';
 import { AiOfficePage } from './pages/AiOfficePage';
-import { RouterProvider, useRouter } from './lib/router';
+import { RouterProvider } from './lib/RouterProvider';
+import { useRouter } from './lib/useRouter';
+import { applyDocumentMeta } from './lib/documentMeta';
 
 function HomePage() {
+  useEffect(() => {
+    applyDocumentMeta('/');
+  }, []);
+
   return (
     <div className="min-h-screen">
       <Header />

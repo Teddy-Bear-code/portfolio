@@ -1,6 +1,6 @@
 import { useState, useEffect, type MouseEvent } from 'react';
 import { profile } from '../data';
-import { Link } from '../lib/router';
+import { Link } from '../lib/Link';
 import { navigate } from '../lib/navigate';
 
 type HeaderProps = {
@@ -62,7 +62,9 @@ export function Header({ variant = 'home' }: HeaderProps) {
             aria-label="Teddy Lee — 回首頁"
           >
             <img
-              src="/brand/logo-64.png"
+              src="/brand/logo-128.png"
+              srcSet="/brand/logo-128.png 128w, /brand/logo-192.png 192w"
+              sizes="36px"
               alt="Teddy Lee logo"
               width={36}
               height={36}
