@@ -132,6 +132,7 @@
 .pg .pj.wide{position:relative;top:auto;align-items:end;row-gap:28px}
 .pg .pj.wide .art{grid-column:1/-1;min-height:0}
 .pg .pj.wide .side .deep{margin-top:0!important;padding-top:0;border-top:0}
+@media(min-width:961px) and (min-height:760px){.pg .pj.wide{position:sticky;top:min(var(--top),var(--fit,var(--top)))}}
 .pg .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pg .mini>div{background:rgba(255,255,255,.75);border-radius:16px;padding:14px}
 .pg .mini .h{font-size:24px}
