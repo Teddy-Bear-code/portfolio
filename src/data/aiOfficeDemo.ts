@@ -1,4 +1,4 @@
-/** Fictional demo data only — no real client, pricing, or private ops content. */
+/** Fictional demo content for the public Pixel Office showcase. */
 
 export interface DemoAgent {
   id: string;
@@ -6,7 +6,6 @@ export interface DemoAgent {
   roleLabel: string;
   color: string;
   bubbles: string[];
-  /** Show "!" when this agent has a pending approval/review item */
   pendingKey?: 'approvals' | 'review-copy' | 'security-review';
 }
 
@@ -44,12 +43,12 @@ export const DEMO_PROJECTS = [
 ];
 
 export const DEMO_TICKER = [
-  `[Demo] 行銷部：完成 ${DEMO_CLIENT} 首頁文案草稿（待跨模型複審）`,
-  `[Demo] 資安部：結帳流程威脅模型已更新，標記 2 項 TBD`,
-  `[Demo] 研發部：結帳頁元件改用 transform 動畫，避開整頁重繪`,
-  `[Demo] 總經理室：任務看板與儀表板狀態已同步`,
+  `[Demo] 行銷部：完成 ${DEMO_CLIENT} 首頁文案草稿（等待複審）`,
+  `[Demo] 資安部：結帳流程風險檢查完成，標出待決項目`,
+  `[Demo] 研發部：優化動畫效能，捲動更順`,
+  `[Demo] 總經理室：追蹤 D001 進度 68%`,
   `[Demo] 財務部：Demo 報價金額標為 TBD，未對外發送`,
-  `[Demo] 品管部：跨 AI 複審通過「Draft landing page copy」`,
+  `[Demo] 品管部：複審通過「Draft landing page copy」`,
 ];
 
 export const DEMO_TASKS: DemoTask[] = [
@@ -67,7 +66,7 @@ export const DEMO_TASKS: DemoTask[] = [
   },
   {
     id: 'D001-T03',
-    title: 'Wire pixel status ticker',
+    title: 'Polish status ticker',
     status: 'done',
     owner: '研發部',
   },
@@ -79,7 +78,7 @@ export const DEMO_TASKS: DemoTask[] = [
   },
   {
     id: 'D001-T04',
-    title: 'QA pass on mobile 390px',
+    title: 'Mobile layout check',
     status: 'doing',
     owner: '品管部',
   },
@@ -118,7 +117,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         name: 'Teddy Lee',
         roleLabel: '董事長',
         color: '#fbbf24',
-        bubbles: ['審核示範公文匣', '治理規則：跨 AI 複審', '示範資料，非正式營運'],
+        bubbles: ['審核示範公文匣', '等待複審結果', '示範資料，非正式營運'],
         pendingKey: 'approvals',
       },
     ],
@@ -135,7 +134,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         name: 'GM Bot',
         roleLabel: '總經理',
         color: '#60a5fa',
-        bubbles: ['同步任務看板', '追蹤 D001 進度 68%', '等你確認優先序'],
+        bubbles: ['追蹤 D001 進度 68%', '整理本週優先序', '等你確認方向'],
       },
     ],
   },
@@ -151,14 +150,14 @@ export const DEMO_ROOMS: DemoRoom[] = [
         name: 'RD Alpha',
         roleLabel: '研發',
         color: '#34d399',
-        bubbles: ['改 transform 動畫', '分頁隱藏時暫停', '避免整場景每幀重繪'],
+        bubbles: ['優化動畫效能', '捲動更順暢', '減少背景負擔'],
       },
       {
         id: 'rd-beta',
         name: 'RD Beta',
         roleLabel: '研發',
         color: '#6ee7b7',
-        bubbles: ['平板氣泡不重疊', '390px 單欄佈局', 'prefers-reduced-motion'],
+        bubbles: ['手機版面檢查', '平板氣泡不重疊', '各寬度都清楚'],
       },
     ],
   },
@@ -174,7 +173,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         name: 'Ops Keeper',
         roleLabel: '維運',
         color: '#94a3b8',
-        bubbles: ['Demo 環境健康檢查', '無對外網路呼叫', '僅本機狀態切換'],
+        bubbles: ['Demo 環境健康檢查', '狀態正常', '僅本機示範'],
       },
     ],
   },
@@ -191,7 +190,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         name: 'MKT Spark',
         roleLabel: '行銷',
         color: '#f472b6',
-        bubbles: ['Draft landing page copy', '交品管跨模型複審', '不自行核准上線'],
+        bubbles: ['Draft landing page copy', '等待複審', '不自行核准上線'],
         pendingKey: 'review-copy',
       },
     ],
@@ -240,7 +239,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         name: 'QA Lens',
         roleLabel: '品管',
         color: '#c4b5fd',
-        bubbles: ['跨 AI 複審文案', '自審不算通過', '390 / 820 視覺檢查'],
+        bubbles: ['複審文案品質', '手機版面檢查', '等待複審完成'],
       },
     ],
   },
@@ -257,7 +256,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         name: 'Sec Guard',
         roleLabel: '資安',
         color: '#f87171',
-        bubbles: ['Security review of checkout', '禁止未核准 merge', '禁止未核准部署'],
+        bubbles: ['Security review of checkout', '未核准不得上線', '風險項先標出'],
         pendingKey: 'security-review',
       },
     ],
@@ -274,7 +273,7 @@ export const DEMO_ROOMS: DemoRoom[] = [
         name: 'Growth Pulse',
         roleLabel: '成長',
         color: '#22d3ee',
-        bubbles: ['示範漏斗假設', '不連真實分析後台', '結果寫入任務卡'],
+        bubbles: ['示範漏斗假設', '整理待驗證問題', '結果交複審'],
       },
     ],
   },

@@ -362,10 +362,9 @@ export function PixelOfficeDemo() {
             </ul>
           </div>
           <div className="po-panel">
-            <h3>同步說明</h3>
+            <h3>示範說明</h3>
             <p style={{ margin: 0, fontSize: '0.7rem', color: '#cbd5e1' }}>
-              狀態會同步到任務卡、看板與儀表板。此示範只改 React
-              state，不會發網路請求、也不會寫入外部系統。
+              這是公開互動示範：核准或退回只影響本頁畫面，不會連到真實系統或對外發送。
             </p>
           </div>
         </div>
@@ -400,11 +399,11 @@ export function PixelOfficeDemo() {
             )}
           </div>
           <div className="po-panel">
-            <h3>硬性護欄（示意）</h3>
+            <h3>安全護欄（示意）</h3>
             <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.7rem' }}>
-              <li>不部署、不對外發訊息、不 merge（需明確核准）</li>
+              <li>未核准不得對外發送或上線</li>
               <li>未定價格標為 TBD</li>
-              <li>自審不算通過，必須不同 AI 複審</li>
+              <li>交付物需經跨 AI 複審</li>
             </ul>
           </div>
         </div>

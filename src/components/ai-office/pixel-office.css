@@ -231,7 +231,7 @@
   color: #14532d;
 }
 
-/* Stage zones: bubble band (top) → actors (mid) → names (bottom). No shared Y ranges. */
+/* Layout bands for bubbles, agents, and nameplates. */
 .po-room-stage {
   position: relative;
   height: 168px;
@@ -560,7 +560,7 @@
   }
 }
 
-/* Vertical bob only — avoids lateral collisions between nameplates */
+/* Subtle vertical motion for agents */
 @keyframes po-bob-a {
   0%,
   100% {
