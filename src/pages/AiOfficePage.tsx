@@ -45,25 +45,16 @@ export function AiOfficePage() {
                 <h2 className="text-2xl font-bold text-gray-900 mb-3">這是什麼</h2>
                 <p className="leading-relaxed">
                   Teddy 編排多個 AI 代理人，各自扮演董事長室、總經理室、研發、資安、行銷、業務、財務、數據成長等部門。
-                  共用辦公室以共享雲端資料夾（shared cloud folder）作為協作中樞；任務卡、任務看板與像素儀表板同步顯示狀態。
-                  老闆透過公文匣／核准佇列做最終決策。
+                  部門之間互相檢查，最終決策留在老闆的公文匣——沒有點頭，事情不會往外走。
                 </p>
               </div>
 
               <div>
                 <h2 className="text-2xl font-bold text-gray-900 mb-3">治理規則</h2>
                 <ul className="list-disc pl-5 space-y-2 leading-relaxed">
-                  <li>
-                    每份交付物必須由<strong>不同</strong>的 AI 跨模型複審；自審不算通過，複審後才進入老闆公文匣。
-                  </li>
-                  <li>老闆只在核准佇列做批准或退回；狀態回寫到任務卡、看板與儀表板。</li>
-                  <li>
-                    代理人踩到的坑會被記錄：哪個代理人、問題、修正方式與預防措施，方便之後複用。
-                  </li>
-                  <li>
-                    硬性護欄：未經明確核准不得部署、不得對外發訊息、不得 merge；未定價格一律標為
-                    TBD。
-                  </li>
+                  <li>交付物需經跨 AI 複審，再進入老闆公文匣。</li>
+                  <li>最終核准或退回，由老闆決定。</li>
+                  <li>清楚的安全護欄：未核准不得對外發送或上線。</li>
                 </ul>
               </div>
 
@@ -106,12 +97,7 @@ export function AiOfficePage() {
                   </table>
                 </div>
                 <p className="leading-relaxed mt-3 text-gray-700">
-                  另外修正平板寬度下氣泡與名牌重疊的問題（本頁公開示範亦維持各寬度無重疊）。示範以 CSS{' '}
-                  <code className="text-sm bg-gray-100 px-1 rounded">transform</code> /{' '}
-                  <code className="text-sm bg-gray-100 px-1 rounded">opacity</code>{' '}
-                  動畫，並在分頁隱藏或{' '}
-                  <code className="text-sm bg-gray-100 px-1 rounded">prefers-reduced-motion</code>{' '}
-                  時暫停。
+                  另外修正平板寬度下氣泡與名牌重疊的問題；本頁公開示範亦維持各寬度無重疊。
                 </p>
               </div>
 
