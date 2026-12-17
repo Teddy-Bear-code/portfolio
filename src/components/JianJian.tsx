@@ -40,7 +40,6 @@ export function JianJian({ transform }: { transform: string }) {
       <circle cx="47" cy="102" r="6.5" fill="#F2B8B5" opacity=".6" /><circle cx="103" cy="102" r="6.5" fill="#F2B8B5" opacity=".6" />
       <ellipse cx="75" cy="100" rx="5" ry="3.6" fill="#2E2B42" />
       <path d="M66 105 Q70.5 110.5 75 105 Q79.5 110.5 84 105" stroke="#2E2B42" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <circle cx="60" cy="105" r="1.3" fill="#2E2B42" /><circle cx="57" cy="101" r="1.3" fill="#2E2B42" /><circle cx="90" cy="105" r="1.3" fill="#2E2B42" /><circle cx="93" cy="101" r="1.3" fill="#2E2B42" />
       <path d="M108 76 Q102 86 108 89 Q114 86 108 76 Z" fill="#4FB4EC" stroke="#2E2B42" strokeWidth="1.5" />
     </g>
   );
