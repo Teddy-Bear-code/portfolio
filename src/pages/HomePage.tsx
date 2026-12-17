@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { JianJian } from '../components/JianJian';
 import { AppleLogo } from '../components/AppleLogo';
 import { Link } from '../lib/Link';
 import { applyDocumentMeta } from '../lib/documentMeta';
@@ -129,6 +130,11 @@ function initialLang(): Lang {
 
 export function HomePage() {
   const [lang, setLang] = useState<Lang>(initialLang);
+  // 健健的版本先用網址參數 ?jj=a|b|c 切換，給 Teddy 挑
+  const [jj] = useState(() => {
+    const v = new URLSearchParams(window.location.search).get('jj');
+    return v === 'b' || v === 'c' ? v : 'a';
+  });
 
   useEffect(() => {
     applyDocumentMeta('/');
@@ -199,14 +205,14 @@ export function HomePage() {
       </div>
       </div>
 
-      <div style={{ position: 'relative', minHeight: '460px' }}>
+      <div className="art" style={{ position: 'relative', minHeight: '460px' }}>
       <div className="pop" style={{ position: 'absolute', left: '0', top: '18px', zIndex: '2', padding: '14px 18px', borderRadius: '18px', background: '#FFFFFF', boxShadow: '0 18px 30px -18px rgba(69,66,95,.45)', font: '13px/1.9 \'JetBrains Mono\',monospace', color: '#45425F' }}>
       <span className="type">SELECT * FROM ideas</span><br />
       <span className="type t2">WHERE useful = true;</span><br />
       <span className="type t3" style={{ color: '#3F7A55' }}>-- 3 rows, 12ms</span>
       </div>
       <div className="pop" style={{ position: 'absolute', right: '0', top: '150px', zIndex: '2', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#2F5D46', boxShadow: 'inset 0 0 0 2px #A6DEB9,0 14px 26px -16px rgba(47,93,70,.5)', fontSize: '14px', animationDelay: '2.6s' }}><span className="zh">呱！明天要扣 NT$390</span><span className="en">Ribbit! NT$390 due tomorrow</span></div>
-      <div className="pop jjpop" style={{ position: 'absolute', whiteSpace: 'nowrap', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved today?</span></div>
+      <div className={`pop jjpop jjpop-${jj}`} style={{ position: 'absolute', whiteSpace: 'nowrap', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved today?</span></div>
       <svg viewBox="0 0 560 502" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有咖啡、呱呱帳的綠色小青蛙，還有綁著頭巾揮手的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to coffee, a little green frog and a waving seal in a headband">
       <defs><clipPath id="hd"><circle cx="270" cy="196" r="82" /></clipPath><clipPath id="bd"><path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" /></clipPath></defs>
       <ellipse cx="290" cy="448" rx="276" ry="44" fill="#BCD3EE" />
@@ -242,29 +248,13 @@ export function HomePage() {
       <text className="fly f2" x="300" y="266" fill="#4E73A8">&lt;/&gt;</text>
       <text className="fly f3" x="344" y="276" fill="#9A6A16">;</text>
       </g>
+      <g transform={jj === 'c' ? 'translate(36 0)' : undefined}>
       <rect x="80" y="330" width="40" height="42" rx="8" fill="#FFFFFF" /><rect x="100" y="330" width="20" height="42" rx="6" fill="#E9EFF7" />
       <path d="M80 342 q-16 0 -16 12 q0 12 16 12" stroke="#FFFFFF" strokeWidth="6" fill="none" />
       <path className="steam" d="M92 318 q-6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
       <path className="steam s2" d="M108 318 q6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <g className="jj" transform="translate(124 482)">
-      <defs><clipPath id="jjh"><path d="M-46 0 Q-52 -30 -22 -44 Q-12 -74 18 -74 Q48 -74 52 -44 Q58 -20 48 0 Z" /></clipPath></defs>
-      <ellipse cx="2" cy="2" rx="60" ry="6" fill="#9DB9DC" opacity=".6" />
-      <path d="M-42 -6 Q-66 -16 -72 -4 Q-64 4 -42 2 Z" fill="#FBF1DC" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" />
-      <path d="M-40 -2 Q-62 6 -62 16 Q-50 14 -36 4 Z" fill="#F3E2C2" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" />
-      <path d="M-46 0 Q-52 -30 -22 -44 Q-12 -74 18 -74 Q48 -74 52 -44 Q58 -20 48 0 Z" fill="#FDF6E6" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" />
-      <g clipPath="url(#jjh)"><g transform="rotate(-10 10 -60)"><rect x="-40" y="-70" width="110" height="15" fill="#E5533D" /><rect x="-40" y="-64.5" width="110" height="4" fill="#FDF6E6" /></g></g>
-      <path d="M-2 -10 Q2 -22 14 -20 Q20 -8 12 0" fill="#F3E2C2" stroke="#45425F" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M-8 -50 q-5 7 0 10 q5 -3 0 -10 z" fill="#5BB8E8" />
-      <path d="M2 -46 l9 3" stroke="#45425F" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M38 -47 l-8 3" stroke="#45425F" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="9" cy="-37" r="4.5" fill="#1E1C2C" /><circle cx="31" cy="-37" r="4.5" fill="#1E1C2C" />
-      <circle cx="10.5" cy="-38.5" r="1.4" fill="#FFFFFF" /><circle cx="32.5" cy="-38.5" r="1.4" fill="#FFFFFF" />
-      <ellipse cx="20" cy="-30" rx="3.2" ry="2.3" fill="#1E1C2C" />
-      <path d="M14 -26 q3 4 6 0 q3 4 6 0" stroke="#45425F" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <path d="M17 -24.5 q3 6 6 0 z" fill="#F08A7A" />
-      <circle cx="0" cy="-28" r="3.6" fill="#F2B8B5" opacity=".6" /><circle cx="40" cy="-28" r="3.6" fill="#F2B8B5" opacity=".6" />
-      <g className="wave"><path d="M44 -26 Q58 -40 58 -60 Q52 -68 46 -58 Q40 -44 34 -34 Z" fill="#FDF6E6" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" /></g>
       </g>
+      <JianJian id={jj} pose={jj === 'b' ? 'lift' : 'wave'} transform={jj === 'c' ? 'translate(39 322) scale(.055)' : 'translate(7 367) scale(.14)'} />
       <g className="bob">
       <ellipse cx="458" cy="371" rx="56" ry="6" fill="#C9A672" opacity=".5" />
       <circle cx="440" cy="304" r="8" fill="#E8B860" stroke="#2F5D46" strokeWidth="3" />
@@ -487,15 +477,21 @@ export function HomePage() {
       <div className="cta">
       <div>
       <h2 className="h" style={{ fontSize: 'clamp(32px,4vw,48px)' }}><span className="zh">想找人一起把系統做好？</span><span className="en">Looking for someone to build it right?</span></h2>
-      <p style={{ margin: '14px 0 0', color: '#D6D1EC', fontSize: '17px' }}><span className="zh">為了保護隱私，這裡不放電話和 Email。可以到 GitHub 找我，或下載呱呱帳試試看。</span><span className="en">For privacy, there's no phone or email here. Find me on GitHub, or try Ribbill.</span></p>
+      <p style={{ margin: '14px 0 0', color: '#D6D1EC', fontSize: '17px' }}><span className="zh">為了保護隱私，這裡不放電話和 Email。可以到 GitHub、社群找我，或下載呱呱帳試試看。</span><span className="en">For privacy, there's no phone or email here. Find me on GitHub or social media, or try Ribbill.</span></p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '28px' }}>
       <a href="https://github.com/Teddy-Bear-code" target="_blank" rel="noopener" className="btn" style={{ background: '#E8B860', color: '#2E2B42' }}><svg className="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" /></svg><span className="zh">到 GitHub 找我</span><span className="en">Find me on GitHub</span><svg className="ex" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" /></svg><span className="sr"><span className="zh">（另開新分頁）</span><span className="en"> (opens in a new tab)</span></span></a>
       <a href="https://apps.apple.com/tw/app/id6822406484" target="_blank" rel="noopener" className="btn" style={{ color: '#FDF3E4', boxShadow: 'inset 0 0 0 1.5px rgba(253,243,228,.5)' }}><AppleLogo /><span className="zh">下載呱呱帳</span><span className="en">Get Ribbill</span><svg className="ex" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" /></svg><span className="sr"><span className="zh">（另開新分頁）</span><span className="en"> (opens in a new tab)</span></span></a>
       </div>
+      <div className="soc">
+      <span className="zh">也在這裡分享日常</span><span className="en">Also posting here</span>
+      <a className="sc" href="https://www.instagram.com/teddybosss.ai/" target="_blank" rel="noopener" title="Instagram @teddybosss.ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" /></svg><span className="sr">Instagram @teddybosss.ai</span><span className="sr"><span className="zh">（另開新分頁）</span><span className="en"> (opens in a new tab)</span></span></a>
+      <a className="sc" href="https://www.threads.com/@teddybosss.ai" target="_blank" rel="noopener" title="Threads @teddybosss.ai"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z" /></svg><span className="sr">Threads @teddybosss.ai</span><span className="sr"><span className="zh">（另開新分頁）</span><span className="en"> (opens in a new tab)</span></span></a>
+      <a className="sc" href="https://www.facebook.com/share/1GBz2xibKp/?mibextid=wwXIfr" target="_blank" rel="noopener" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" /></svg><span className="sr"><span className="zh">Facebook 粉絲專頁</span><span className="en">Facebook page</span></span><span className="sr"><span className="zh">（另開新分頁）</span><span className="en"> (opens in a new tab)</span></span></a>
+      </div>
       </div>
       <div className="badge"><svg width="132" height="132" viewBox="0 0 64 64" aria-hidden="true"><circle cx="15" cy="16" r="11" fill="#45425F" /><circle cx="49" cy="16" r="11" fill="#45425F" /><circle cx="32" cy="36" r="24" fill="#45425F" /><path d="M17 12l-4 4 4 4M47 12l4 4-4 4" stroke="#93B4E0" strokeWidth="2.5" fill="none" strokeLinecap="round" /><rect x="22" y="26" width="16" height="4.5" fill="#FDF3E4" /><rect x="27.8" y="26" width="4.5" height="20" fill="#FDF3E4" /><rect x="35" y="42" width="9" height="4" fill="#E8B860" /></svg></div>
       </div>
-      <p style={{ margin: '28px 0 0', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', fontSize: '14px', color: '#6E6A88' }}><span>© 2026 Teddy Lee</span></p>
+      <p style={{ margin: '28px 0 0', textAlign: 'center', fontSize: '14px', color: '#6E6A88' }}>© 2026 Teddy Lee</p>
       </section>
 
 

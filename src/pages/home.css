@@ -195,8 +195,16 @@
 .pg .xr ul{list-style:disc}
 
 /* 健健 (Sweat You There mascot): a small wave of the raised flipper */
-.pg .jj .wave{transform-box:fill-box;transform-origin:10% 95%;animation:tl-wave 2.4s ease-in-out infinite}
+.pg .jj .arm{transform-box:fill-box;transform-origin:10% 95%;animation:tl-wave 2.4s ease-in-out infinite}
+.pg .jj-lift .arm{transform-origin:15% 100%;animation:tl-lift 1.6s ease-in-out infinite}
 @keyframes tl-wave{0%,60%,100%{rotate:0deg}70%{rotate:-14deg}80%{rotate:8deg}90%{rotate:-10deg}}
-@media (prefers-reduced-motion:reduce){.pg .jj .wave{animation:none}}
-.pg .jjpop{right:calc(100% - 66px);bottom:34px}
-@media(max-width:960px){.pg .jjpop{right:auto;left:34%;bottom:2px;border-radius:18px 18px 18px 4px!important;transform-origin:left bottom}}
+@keyframes tl-lift{0%,100%{rotate:0deg}50%{rotate:-12deg}}
+@media (prefers-reduced-motion:reduce){.pg .jj .arm{animation:none}}
+.pg .art{container-type:inline-size}
+.pg .jjpop{left:28%;bottom:26px;border-radius:18px 18px 18px 4px!important;transform-origin:left bottom}
+.pg .jjpop-c{left:2cqw;bottom:calc(36cqw + 2px)}
+.pg .soc{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:22px;font-size:14px;color:#D6D1EC}
+.pg .soc>span{margin-right:4px}
+.pg .sc{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#FDF3E4;background:rgba(253,243,228,.08);box-shadow:inset 0 0 0 1.5px rgba(253,243,228,.4);transition:background .2s,color .2s,transform .2s}
+.pg .sc svg{width:21px;height:21px}
+.pg .sc:hover{background:#E8B860;color:#2E2B42;transform:translateY(-2px)}
