@@ -248,13 +248,13 @@ export function HomePage() {
       <text className="fly f2" x="300" y="266" fill="#4E73A8">&lt;/&gt;</text>
       <text className="fly f3" x="344" y="276" fill="#9A6A16">;</text>
       </g>
-      <g transform={jj === 'c' ? 'translate(36 0)' : undefined}>
+      {jj !== 'c' && (<g>
       <rect x="80" y="330" width="40" height="42" rx="8" fill="#FFFFFF" /><rect x="100" y="330" width="20" height="42" rx="6" fill="#E9EFF7" />
       <path d="M80 342 q-16 0 -16 12 q0 12 16 12" stroke="#FFFFFF" strokeWidth="6" fill="none" />
       <path className="steam" d="M92 318 q-6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
       <path className="steam s2" d="M108 318 q6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      </g>
-      <JianJian id={jj} pose={jj === 'b' ? 'lift' : 'wave'} transform={jj === 'c' ? 'translate(39 322) scale(.055)' : 'translate(7 367) scale(.14)'} />
+      </g>)}
+      <JianJian id={jj} pose={jj === 'b' ? 'lift' : 'wave'} transform={jj === 'c' ? 'translate(41 282) scale(.1)' : 'translate(7 367) scale(.14)'} />
       <g className="bob">
       <ellipse cx="458" cy="371" rx="56" ry="6" fill="#C9A672" opacity=".5" />
       <circle cx="440" cy="304" r="8" fill="#E8B860" stroke="#2F5D46" strokeWidth="3" />
