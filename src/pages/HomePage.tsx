@@ -206,7 +206,8 @@ export function HomePage() {
       <span className="type t3" style={{ color: '#3F7A55' }}>-- 3 rows, 12ms</span>
       </div>
       <div className="pop" style={{ position: 'absolute', right: '0', top: '150px', zIndex: '2', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#2F5D46', boxShadow: 'inset 0 0 0 2px #A6DEB9,0 14px 26px -16px rgba(47,93,70,.5)', fontSize: '14px', animationDelay: '2.6s' }}><span className="zh">呱！明天要扣 NT$390</span><span className="en">Ribbit! NT$390 due tomorrow</span></div>
-      <svg viewBox="0 0 560 460" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有咖啡和呱呱帳的綠色小青蛙 / A bear with code-bracket ears typing behind a laptop, next to coffee and a little green frog">
+      <div className="pop" style={{ position: 'absolute', left: '0', bottom: '112px', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 18px 4px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved yet today?</span></div>
+      <svg viewBox="0 0 560 460" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有咖啡、呱呱帳的綠色小青蛙，還有綁著頭巾揮手的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to coffee, a little green frog and a waving seal in a headband">
       <defs><clipPath id="hd"><circle cx="270" cy="196" r="82" /></clipPath><clipPath id="bd"><path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" /></clipPath></defs>
       <ellipse cx="290" cy="440" rx="270" ry="40" fill="#BCD3EE" />
       <circle cx="470" cy="90" r="46" fill="#FFF3D1" />
@@ -245,6 +246,25 @@ export function HomePage() {
       <path d="M80 342 q-16 0 -16 12 q0 12 16 12" stroke="#FFFFFF" strokeWidth="6" fill="none" />
       <path className="steam" d="M92 318 q-6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
       <path className="steam s2" d="M108 318 q6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <g className="jj" transform="translate(98 454) scale(.92)">
+      <defs><clipPath id="jjh"><path d="M-46 0 Q-52 -30 -22 -44 Q-12 -74 18 -74 Q48 -74 52 -44 Q58 -20 48 0 Z" /></clipPath></defs>
+      <ellipse cx="2" cy="2" rx="60" ry="6" fill="#9DB9DC" opacity=".6" />
+      <path d="M-42 -6 Q-66 -16 -72 -4 Q-64 4 -42 2 Z" fill="#FBF1DC" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M-40 -2 Q-62 6 -62 16 Q-50 14 -36 4 Z" fill="#F3E2C2" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M-46 0 Q-52 -30 -22 -44 Q-12 -74 18 -74 Q48 -74 52 -44 Q58 -20 48 0 Z" fill="#FDF6E6" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" />
+      <g clipPath="url(#jjh)"><g transform="rotate(-10 10 -60)"><rect x="-40" y="-70" width="110" height="15" fill="#E5533D" /><rect x="-40" y="-64.5" width="110" height="4" fill="#FDF6E6" /></g></g>
+      <path d="M-2 -10 Q2 -22 14 -20 Q20 -8 12 0" fill="#F3E2C2" stroke="#45425F" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M-8 -50 q-5 7 0 10 q5 -3 0 -10 z" fill="#5BB8E8" />
+      <path d="M2 -46 l9 3" stroke="#45425F" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M38 -47 l-8 3" stroke="#45425F" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="9" cy="-37" r="4.5" fill="#1E1C2C" /><circle cx="31" cy="-37" r="4.5" fill="#1E1C2C" />
+      <circle cx="10.5" cy="-38.5" r="1.4" fill="#FFFFFF" /><circle cx="32.5" cy="-38.5" r="1.4" fill="#FFFFFF" />
+      <ellipse cx="20" cy="-30" rx="3.2" ry="2.3" fill="#1E1C2C" />
+      <path d="M14 -26 q3 4 6 0 q3 4 6 0" stroke="#45425F" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      <path d="M17 -24.5 q3 6 6 0 z" fill="#F08A7A" />
+      <circle cx="0" cy="-28" r="3.6" fill="#F2B8B5" opacity=".6" /><circle cx="40" cy="-28" r="3.6" fill="#F2B8B5" opacity=".6" />
+      <g className="wave"><path d="M44 -26 Q58 -40 58 -60 Q52 -68 46 -58 Q40 -44 34 -34 Z" fill="#FDF6E6" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" /></g>
+      </g>
       <g className="bob">
       <ellipse cx="458" cy="371" rx="56" ry="6" fill="#C9A672" opacity=".5" />
       <circle cx="440" cy="304" r="8" fill="#E8B860" stroke="#2F5D46" strokeWidth="3" />
@@ -451,8 +471,8 @@ export function HomePage() {
       <div className="xr">
       <p style={{ margin: '0', color: '#6E6A88' }}><span className="zh">2025.08 到現在</span><span className="en">Aug 2025 to now</span></p>
       <div><h4 className="h"><span className="zh">全端工程師，船舶修造業</span><span className="en">Full-stack engineer, shipbuilding and repair</span></h4>
-      <ul className="zh"><li>和資深同事一起開發公司 ERP，參與前端從 Vue 改寫成 React 19 + TypeScript</li><li>報價模組負責人，從需求、資料表、API 到畫面都由我完成</li><li>獨立完成倉儲 App，以及官網和 B2B 零件商城</li></ul>
-      <ul className="en"><li>Co-developed the company ERP with a senior colleague, including the move from Vue to React 19 + TypeScript</li><li>Owner of the quoting module, from requirements and tables to API and screens</li><li>Built the warehouse app and the website with its B2B parts store on my own</li></ul></div>
+      <ul className="zh"><li>和資深同事一起開發公司 ERP，參與前端從 Vue 改寫成 React 19 + TypeScript</li><li>報價模組負責人，從需求、資料表、API 到畫面都由我完成</li><li>獨立開發公司官網和 B2B 零件商城，支援中、英、日三種語言，從前後端開發到部署在 AWS 雲端都由我一手包辦</li><li>獨立完成倉儲 App，倉庫網路不穩也能掃碼領料</li></ul>
+      <ul className="en"><li>Co-developed the company ERP with a senior colleague, including the move from Vue to React 19 + TypeScript</li><li>Owner of the quoting module, from requirements and tables to API and screens</li><li>Built the company website and its B2B parts store on my own, in Chinese, English and Japanese, from front end and back end to deployment on AWS</li><li>Built the warehouse app on my own; it keeps working for QR pick-ups even when the warehouse network drops</li></ul></div>
       </div>
       <div className="xr">
       <p style={{ margin: '0', color: '#6E6A88' }}><span className="zh">2015 到 2025</span><span className="en">2015 to 2025</span></p>
@@ -475,7 +495,7 @@ export function HomePage() {
       </div>
       <div className="badge"><svg width="132" height="132" viewBox="0 0 64 64" aria-hidden="true"><circle cx="15" cy="16" r="11" fill="#45425F" /><circle cx="49" cy="16" r="11" fill="#45425F" /><circle cx="32" cy="36" r="24" fill="#45425F" /><path d="M17 12l-4 4 4 4M47 12l4 4-4 4" stroke="#93B4E0" strokeWidth="2.5" fill="none" strokeLinecap="round" /><rect x="22" y="26" width="16" height="4.5" fill="#FDF3E4" /><rect x="27.8" y="26" width="4.5" height="20" fill="#FDF3E4" /><rect x="35" y="42" width="9" height="4" fill="#E8B860" /></svg></div>
       </div>
-      <p style={{ margin: '28px 0 0', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', fontSize: '14px', color: '#6E6A88' }}><span>© 2026 Teddy Lee</span><span><span className="zh">公司名稱、客戶和內部資料不公開</span><span className="en">Company names, clients and internal data are kept private</span></span></p>
+      <p style={{ margin: '28px 0 0', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', fontSize: '14px', color: '#6E6A88' }}><span>© 2026 Teddy Lee</span></p>
       </section>
 
 

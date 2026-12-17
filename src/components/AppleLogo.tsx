@@ -8,8 +8,9 @@ type AppleLogoProps = {
 
 export function AppleLogo({ className = 'i' }: AppleLogoProps) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d={APPLE_LOGO_PATH} />
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ overflow: 'visible' }}>
+      {/* The leaf makes the box taller than the apple, so the body sits low; lift it to look centred next to other icons. */}
+      <path d={APPLE_LOGO_PATH} transform="translate(0 -1.1)" />
     </svg>
   );
 }

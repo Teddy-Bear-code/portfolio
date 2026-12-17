@@ -193,3 +193,8 @@
 @media(prefers-reduced-motion:reduce){.pg *,.pg *::before,.pg *::after{animation:none!important;transition:none!important}.pg .prog{scale:1 1}}
 
 .pg .xr ul{list-style:disc}
+
+/* 健健 (Sweat You There mascot): a small wave of the raised flipper */
+.pg .jj .wave{transform-box:fill-box;transform-origin:10% 95%;animation:tl-wave 2.4s ease-in-out infinite}
+@keyframes tl-wave{0%,60%,100%{rotate:0deg}70%{rotate:-14deg}80%{rotate:8deg}90%{rotate:-10deg}}
+@media (prefers-reduced-motion:reduce){.pg .jj .wave{animation:none}}
