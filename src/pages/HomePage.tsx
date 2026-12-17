@@ -207,7 +207,7 @@ export function HomePage() {
       <span className="type t2">WHERE useful = true;</span><br />
       <span className="type t3" style={{ color: '#3F7A55' }}>-- 3 rows, 12ms</span>
       </div>
-      <div className="pop jjpop" style={{ position: 'absolute', whiteSpace: 'nowrap', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved today?</span></div>
+      <div className="pop jjpop" style={{ position: 'absolute', whiteSpace: 'nowrap', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">今天動了沒？</span><span className="en">Moved today?</span></div>
       <svg viewBox="0 0 560 502" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有呱呱帳的綠色小青蛙，還有綁著頭巾、揮手打招呼的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to a little green frog and a waving seal in a headband">
       <defs><clipPath id="hd"><circle cx="270" cy="196" r="82" /></clipPath><clipPath id="bd"><path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" /></clipPath></defs>
       <ellipse cx="290" cy="448" rx="276" ry="44" fill="#BCD3EE" />
