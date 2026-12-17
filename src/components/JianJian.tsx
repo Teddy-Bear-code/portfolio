@@ -21,7 +21,7 @@ export function JianJian({ x, y, size }: { x: number; y: number; size: number })
   return (
     <g className="jj">
       <ellipse cx={x + size * 0.48} cy={y + size * 0.83} rx={size * 0.34} ry={size * 0.045} fill="#9FB9DC" opacity=".7" />
-      <image href={reduce ? '/brand/jianjian-still.webp' : '/brand/jianjian.webp'} x={x} y={y} width={size} height={size} />
+      <image href={reduce ? '/brand/jianjian-still.webp' : '/brand/jianjian-wave.webp'} x={x} y={y} width={size} height={size} />
     </g>
   );
 }
