@@ -206,10 +206,10 @@ export function HomePage() {
       <span className="type t3" style={{ color: '#3F7A55' }}>-- 3 rows, 12ms</span>
       </div>
       <div className="pop" style={{ position: 'absolute', right: '0', top: '150px', zIndex: '2', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#2F5D46', boxShadow: 'inset 0 0 0 2px #A6DEB9,0 14px 26px -16px rgba(47,93,70,.5)', fontSize: '14px', animationDelay: '2.6s' }}><span className="zh">呱！明天要扣 NT$390</span><span className="en">Ribbit! NT$390 due tomorrow</span></div>
-      <div className="pop" style={{ position: 'absolute', left: '0', bottom: '112px', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 18px 4px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved yet today?</span></div>
-      <svg viewBox="0 0 560 460" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有咖啡、呱呱帳的綠色小青蛙，還有綁著頭巾揮手的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to coffee, a little green frog and a waving seal in a headband">
+      <div className="pop" style={{ position: 'absolute', left: '0', bottom: '108px', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved yet today?</span></div>
+      <svg viewBox="0 0 560 492" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有咖啡、呱呱帳的綠色小青蛙，還有綁著頭巾揮手的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to coffee, a little green frog and a waving seal in a headband">
       <defs><clipPath id="hd"><circle cx="270" cy="196" r="82" /></clipPath><clipPath id="bd"><path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" /></clipPath></defs>
-      <ellipse cx="290" cy="440" rx="270" ry="40" fill="#BCD3EE" />
+      <ellipse cx="290" cy="448" rx="276" ry="44" fill="#BCD3EE" />
       <circle cx="470" cy="90" r="46" fill="#FFF3D1" />
       <path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" fill="#45425F" />
       <g clipPath="url(#bd)"><ellipse cx="380" cy="350" rx="80" ry="120" fill="#3A374F" /></g>
@@ -246,7 +246,7 @@ export function HomePage() {
       <path d="M80 342 q-16 0 -16 12 q0 12 16 12" stroke="#FFFFFF" strokeWidth="6" fill="none" />
       <path className="steam" d="M92 318 q-6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
       <path className="steam s2" d="M108 318 q6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <g className="jj" transform="translate(98 454) scale(.92)">
+      <g className="jj" transform="translate(112 482) scale(1.08)">
       <defs><clipPath id="jjh"><path d="M-46 0 Q-52 -30 -22 -44 Q-12 -74 18 -74 Q48 -74 52 -44 Q58 -20 48 0 Z" /></clipPath></defs>
       <ellipse cx="2" cy="2" rx="60" ry="6" fill="#9DB9DC" opacity=".6" />
       <path d="M-42 -6 Q-66 -16 -72 -4 Q-64 4 -42 2 Z" fill="#FBF1DC" stroke="#45425F" strokeWidth="3.5" strokeLinejoin="round" />
