@@ -130,11 +130,7 @@ function initialLang(): Lang {
 
 export function HomePage() {
   const [lang, setLang] = useState<Lang>(initialLang);
-  // 健健的版本先用網址參數 ?jj=a|b|c 切換，給 Teddy 挑
-  const [jj] = useState(() => {
-    const v = new URLSearchParams(window.location.search).get('jj');
-    return v === 'b' || v === 'c' ? v : 'a';
-  });
+
 
   useEffect(() => {
     applyDocumentMeta('/');
@@ -212,8 +208,8 @@ export function HomePage() {
       <span className="type t3" style={{ color: '#3F7A55' }}>-- 3 rows, 12ms</span>
       </div>
       <div className="pop" style={{ position: 'absolute', right: '0', top: '150px', zIndex: '2', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#2F5D46', boxShadow: 'inset 0 0 0 2px #A6DEB9,0 14px 26px -16px rgba(47,93,70,.5)', fontSize: '14px', animationDelay: '2.6s' }}><span className="zh">呱！明天要扣 NT$390</span><span className="en">Ribbit! NT$390 due tomorrow</span></div>
-      <div className={`pop jjpop jjpop-${jj}`} style={{ position: 'absolute', whiteSpace: 'nowrap', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved today?</span></div>
-      <svg viewBox="0 0 560 502" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有咖啡、呱呱帳的綠色小青蛙，還有綁著頭巾揮手的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to coffee, a little green frog and a waving seal in a headband">
+      <div className="pop jjpop" style={{ position: 'absolute', whiteSpace: 'nowrap', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved today?</span></div>
+      <svg viewBox="0 0 560 502" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有呱呱帳的綠色小青蛙，還有綁著頭巾、把啞鈴舉過頭的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to a little green frog and a seal in a headband lifting a dumbbell over its head">
       <defs><clipPath id="hd"><circle cx="270" cy="196" r="82" /></clipPath><clipPath id="bd"><path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" /></clipPath></defs>
       <ellipse cx="290" cy="448" rx="276" ry="44" fill="#BCD3EE" />
       <circle cx="470" cy="90" r="46" fill="#FFF3D1" />
@@ -248,13 +244,7 @@ export function HomePage() {
       <text className="fly f2" x="300" y="266" fill="#4E73A8">&lt;/&gt;</text>
       <text className="fly f3" x="344" y="276" fill="#9A6A16">;</text>
       </g>
-      {jj !== 'c' && (<g>
-      <rect x="80" y="330" width="40" height="42" rx="8" fill="#FFFFFF" /><rect x="100" y="330" width="20" height="42" rx="6" fill="#E9EFF7" />
-      <path d="M80 342 q-16 0 -16 12 q0 12 16 12" stroke="#FFFFFF" strokeWidth="6" fill="none" />
-      <path className="steam" d="M92 318 q-6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <path className="steam s2" d="M108 318 q6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      </g>)}
-      <JianJian id={jj} pose={jj === 'b' ? 'lift' : 'wave'} transform={jj === 'c' ? 'translate(41 282) scale(.1)' : 'translate(7 367) scale(.14)'} />
+      <JianJian transform="translate(4 328)" />
       <g className="bob">
       <ellipse cx="458" cy="371" rx="56" ry="6" fill="#C9A672" opacity=".5" />
       <circle cx="440" cy="304" r="8" fill="#E8B860" stroke="#2F5D46" strokeWidth="3" />

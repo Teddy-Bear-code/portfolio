@@ -1,65 +1,47 @@
-// 不健不散的吉祥物「健健」：一隻綁紅白頭巾的胖海豹，畫法照 App 裡的原圖
-// 圖是畫在 1024×1024 的座標裡，放進首頁插圖時再用 transform 縮放、定位
+// 不健不散的吉祥物「健健」：綁紅白頭巾、冒汗的奶油色海豹，雙手把啞鈴舉過頭
+// 造型（頭巾、汗滴、表情）照 App 裡的原圖，畫法改成跟首頁熊熊、呱呱一樣的扁平風格
+// 座標以首頁插圖為準，大小約 150×150，用 transform 放到桌子左前方
 
-const O = '#2E2B42';
-const CREAM = '#FFF4DC';
-const BODY =
-  'M300 880 C215 872 196 735 246 650 C206 560 222 420 272 332 C332 232 452 196 540 200 C662 206 762 282 790 402 C802 472 792 540 780 600 C842 682 852 792 802 852 C762 886 500 892 300 880 Z';
-
-type Pose = 'wave' | 'lift';
-
-export function JianJian({ pose, transform, id }: { pose: Pose; transform: string; id: string }) {
-  const clip = `jjc-${id}`;
+export function JianJian({ transform }: { transform: string }) {
   return (
-    <g className={`jj jj-${pose}`} transform={transform}>
+    <g className="jj" transform={transform}>
       <defs>
-        <clipPath id={clip}>
-          <path d={BODY} />
+        <clipPath id="jj-body">
+          <path d="M75 32 C106 32 121 60 121 94 C121 128 104 146 75 146 C46 146 29 128 29 94 C29 60 44 32 75 32 Z" />
         </clipPath>
       </defs>
-      <ellipse cx="520" cy="890" rx="340" ry="34" fill="#45425F" opacity=".14" />
-      <path d="M262 736 C200 714 112 702 86 738 C70 764 122 782 172 786 C102 796 50 822 70 852 C96 882 200 872 292 862 Z" fill={CREAM} stroke={O} strokeWidth="30" strokeLinejoin="round" />
-      <path d={BODY} fill={CREAM} />
-      <g clipPath={`url(#${clip})`}>
-        <path d="M600 900 C760 880 820 760 790 620 C840 720 830 860 760 900Z" fill="#F1DDBA" />
-        <path d="M200 392 Q440 236 740 206 L750 306 Q450 330 220 500 Z" fill="#E8432E" />
-        <path d="M206 430 Q448 282 744 246 L746 270 Q450 304 214 456 Z" fill={CREAM} />
-        <path d="M200 392 Q440 236 740 206 M750 306 Q450 330 220 500" fill="none" stroke={O} strokeWidth="22" strokeLinecap="round" />
+      <ellipse cx="75" cy="147" rx="56" ry="6" fill="#9FB9DC" opacity=".55" />
+      <path d="M50 136 Q22 133 12 146 Q34 153 58 146 Z" fill="#FFF4DC" stroke="#2E2B42" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M100 136 Q128 133 138 146 Q116 153 92 146 Z" fill="#FFF4DC" stroke="#2E2B42" strokeWidth="3" strokeLinejoin="round" />
+      <g className="arm">
+      <path d="M42 92 Q20 60 28 22 Q37 14 46 22 Q42 54 56 76 Z" fill="#FFF4DC" stroke="#2E2B42" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M108 92 Q130 60 122 22 Q113 14 104 22 Q108 54 94 76 Z" fill="#FFF4DC" stroke="#2E2B42" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="18" y="13" width="114" height="7" rx="3.5" fill="#8E9AB0" stroke="#2E2B42" strokeWidth="2.5" />
+      <rect x="8" y="1" width="14" height="31" rx="4.5" fill="#4E73A8" stroke="#2E2B42" strokeWidth="2.5" />
+      <rect x="128" y="1" width="14" height="31" rx="4.5" fill="#4E73A8" stroke="#2E2B42" strokeWidth="2.5" />
+      <path d="M12.5 7 v12 M132.5 7 v12" stroke="#93B4E0" strokeWidth="2.5" strokeLinecap="round" />
+      <ellipse cx="37" cy="17" rx="10" ry="8.5" fill="#FFF4DC" stroke="#2E2B42" strokeWidth="3" />
+      <ellipse cx="113" cy="17" rx="10" ry="8.5" fill="#FFF4DC" stroke="#2E2B42" strokeWidth="3" />
       </g>
-      <path d={BODY} fill="none" stroke={O} strokeWidth="30" strokeLinejoin="round" />
-      <path d="M300 872 C292 800 308 748 344 736 C384 726 418 790 436 868" fill={CREAM} stroke={O} strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M344 448 q-26 40 0 54 q26 -14 0 -54z" fill="#4FB4EC" />
-      <path d="M444 398 L498 420M642 372 L688 350" stroke={O} strokeWidth="22" strokeLinecap="round" />
-      <circle cx="466" cy="464" r="38" fill={O} />
-      <circle cx="676" cy="410" r="38" fill={O} />
-      <circle cx="478" cy="450" r="13" fill="#FFFFFF" />
-      <circle cx="688" cy="396" r="13" fill="#FFFFFF" />
-      <path d="M578 446 q18 -14 36 -6 q4 20 -18 28 q-20 -4 -18 -22z" fill={O} />
-      <path d="M596 470 q-6 32 -50 26 M596 470 q20 30 56 4" fill="none" stroke={O} strokeWidth="18" strokeLinecap="round" />
-      <path d="M568 494 q28 56 62 -6 q-30 12 -62 6z" fill="#F27C6A" stroke={O} strokeWidth="14" strokeLinejoin="round" />
-      <g fill={O}>
-        <circle cx="398" cy="522" r="10" />
-        <circle cx="428" cy="522" r="10" />
-        <circle cx="720" cy="462" r="10" />
-        <circle cx="746" cy="456" r="10" />
+      <path d="M75 32 C106 32 121 60 121 94 C121 128 104 146 75 146 C46 146 29 128 29 94 C29 60 44 32 75 32 Z" fill="#FFF4DC" />
+      <g clipPath="url(#jj-body)">
+      <ellipse cx="118" cy="104" rx="22" ry="62" fill="#F1DFBF" />
+      <ellipse cx="72" cy="122" rx="32" ry="24" fill="#FFFAEF" />
+      <path d="M20 58 Q75 36 130 58 L130 75 Q75 53 20 75 Z" fill="#E8432E" />
+      <path d="M20 66.5 Q75 44.5 130 66.5" stroke="#FFF4DC" strokeWidth="5" fill="none" />
+      <path d="M20 58 Q75 36 130 58 M130 75 Q75 53 20 75" stroke="#2E2B42" strokeWidth="2.5" fill="none" />
       </g>
-      {pose === 'wave' ? (
-        <>
-          <g className="arm">
-            <path d="M770 612 C800 522 830 432 870 390 C910 358 944 400 922 452 C902 522 862 582 822 642 Z" fill={CREAM} stroke={O} strokeWidth="30" strokeLinejoin="round" />
-          </g>
-          <path d="M880 300 l-18 52 M942 318 l-42 34" stroke={O} strokeWidth="20" strokeLinecap="round" />
-        </>
-      ) : (
-        <g className="arm">
-          <path d="M774 612 C800 520 820 420 846 380 C880 340 924 370 906 420 C886 500 852 570 820 640 Z" fill={CREAM} stroke={O} strokeWidth="30" strokeLinejoin="round" />
-          <g transform="rotate(-20 880 367)">
-            <rect x="800" y="356" width="160" height="22" rx="8" fill="#8C93A8" stroke={O} strokeWidth="12" />
-            <rect x="790" y="310" width="40" height="110" rx="14" fill="#5BB8E8" stroke={O} strokeWidth="14" />
-            <rect x="930" y="310" width="40" height="110" rx="14" fill="#5BB8E8" stroke={O} strokeWidth="14" />
-          </g>
-        </g>
-      )}
+      <path d="M75 32 C106 32 121 60 121 94 C121 128 104 146 75 146 C46 146 29 128 29 94 C29 60 44 32 75 32 Z" fill="none" stroke="#2E2B42" strokeWidth="3.5" />
+      <path d="M33 64 L14 55 L18 71 Z" fill="#E8432E" stroke="#2E2B42" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M33 68 L17 80 L28 83 Z" fill="#E8432E" stroke="#2E2B42" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M53 77 L64 80 M97 77 L86 80" stroke="#2E2B42" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="61" cy="90" rx="5.5" ry="7" fill="#1E1C2C" /><circle cx="63" cy="87" r="1.8" fill="#fff" />
+      <ellipse cx="89" cy="90" rx="5.5" ry="7" fill="#1E1C2C" /><circle cx="91" cy="87" r="1.8" fill="#fff" />
+      <circle cx="47" cy="102" r="6.5" fill="#F2B8B5" opacity=".6" /><circle cx="103" cy="102" r="6.5" fill="#F2B8B5" opacity=".6" />
+      <ellipse cx="75" cy="100" rx="5" ry="3.6" fill="#2E2B42" />
+      <path d="M66 105 Q70.5 110.5 75 105 Q79.5 110.5 84 105" stroke="#2E2B42" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <circle cx="60" cy="105" r="1.3" fill="#2E2B42" /><circle cx="57" cy="101" r="1.3" fill="#2E2B42" /><circle cx="90" cy="105" r="1.3" fill="#2E2B42" /><circle cx="93" cy="101" r="1.3" fill="#2E2B42" />
+      <path d="M108 76 Q102 86 108 89 Q114 86 108 76 Z" fill="#4FB4EC" stroke="#2E2B42" strokeWidth="1.5" />
     </g>
   );
 }
