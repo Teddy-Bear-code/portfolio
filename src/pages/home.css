@@ -195,9 +195,6 @@
 .pg .xr ul{list-style:disc}
 
 /* 健健 (Sweat You There mascot): a small wave of the raised flipper */
-.pg .jj .arm{animation:tl-press 1.8s ease-in-out infinite}
-@keyframes tl-press{0%,100%{translate:0 0}50%{translate:0 -5px}}
-@media (prefers-reduced-motion:reduce){.pg .jj .arm{animation:none}}
 .pg .jjpop{left:28%;bottom:14px;border-radius:18px 18px 18px 4px!important;transform-origin:left bottom}
 .pg .soc{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:22px;font-size:14px;color:#D6D1EC}
 .pg .soc>span{margin-right:4px}

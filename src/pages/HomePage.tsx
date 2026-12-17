@@ -209,7 +209,7 @@ export function HomePage() {
       </div>
       <div className="pop" style={{ position: 'absolute', right: '0', top: '150px', zIndex: '2', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#2F5D46', boxShadow: 'inset 0 0 0 2px #A6DEB9,0 14px 26px -16px rgba(47,93,70,.5)', fontSize: '14px', animationDelay: '2.6s' }}><span className="zh">呱！明天要扣 NT$390</span><span className="en">Ribbit! NT$390 due tomorrow</span></div>
       <div className="pop jjpop" style={{ position: 'absolute', whiteSpace: 'nowrap', zIndex: '2', padding: '10px 14px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#B43A28', boxShadow: 'inset 0 0 0 2px #F3B3A6,0 14px 26px -16px rgba(180,58,40,.45)', fontSize: '14px', animationDelay: '3.4s' }}><span className="zh">健！今天動了沒？</span><span className="en">Jian! Moved today?</span></div>
-      <svg viewBox="0 0 560 502" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有呱呱帳的綠色小青蛙，還有綁著頭巾、把啞鈴舉過頭的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to a little green frog and a seal in a headband lifting a dumbbell over its head">
+      <svg viewBox="0 0 560 502" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有呱呱帳的綠色小青蛙，還有綁著頭巾、揮手打招呼的不健不散海豹健健 / A bear with code-bracket ears typing behind a laptop, next to a little green frog and a waving seal in a headband">
       <defs><clipPath id="hd"><circle cx="270" cy="196" r="82" /></clipPath><clipPath id="bd"><path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" /></clipPath></defs>
       <ellipse cx="290" cy="448" rx="276" ry="44" fill="#BCD3EE" />
       <circle cx="470" cy="90" r="46" fill="#FFF3D1" />
@@ -244,7 +244,7 @@ export function HomePage() {
       <text className="fly f2" x="300" y="266" fill="#4E73A8">&lt;/&gt;</text>
       <text className="fly f3" x="344" y="276" fill="#9A6A16">;</text>
       </g>
-      <JianJian transform="translate(4 328)" />
+      <JianJian x={-14} y={318} size={190} />
       <g className="bob">
       <ellipse cx="458" cy="371" rx="56" ry="6" fill="#C9A672" opacity=".5" />
       <circle cx="440" cy="304" r="8" fill="#E8B860" stroke="#2F5D46" strokeWidth="3" />
