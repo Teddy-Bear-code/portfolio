@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* .claude/ 放的是給 Claude Code 用的 skill，不要讓 Tailwind 從裡面掃 class */
+@source not "../.claude";
 
 @layer base {
   html {
