@@ -220,3 +220,10 @@
 .pg .ab-fly{opacity:0;animation:ab-fly 2.2s ease-out infinite}.pg .ab-fly.f2{animation-delay:.7s}.pg .ab-fly.f3{animation-delay:1.4s}
 @keyframes ab-fly{12%{opacity:1}75%{opacity:.85}100%{opacity:0;transform:translate(70px,-150px)}}
 .pg .ab-jjpop{transform-box:fill-box;transform-origin:0 100%;animation:tl-pop .5s cubic-bezier(.3,1.6,.5,1) 3.4s both}
+
+/* 頁尾社群圖示（IG / Threads / FB） */
+.pg .soc{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:22px;font-size:14px;color:#D6D1EC}
+.pg .soc>span{margin-right:4px}
+.pg .sc{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#FDF3E4;background:rgba(253,243,228,.08);box-shadow:inset 0 0 0 1.5px rgba(253,243,228,.4);transition:background .2s,color .2s,transform .2s}
+.pg .sc svg{width:21px;height:21px}
+.pg .sc:hover{background:#E8B860;color:#2E2B42;transform:translateY(-2px)}
