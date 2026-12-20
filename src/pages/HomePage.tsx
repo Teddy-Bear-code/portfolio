@@ -200,13 +200,13 @@ export function HomePage() {
       </div>
       </div>
 
-      <div style={{ position: 'relative', minHeight: '460px' }}>
-      <div className="pop" style={{ position: 'absolute', left: '0', top: '18px', zIndex: '2', padding: '14px 18px', borderRadius: '18px', background: '#FFFFFF', boxShadow: '0 18px 30px -18px rgba(69,66,95,.45)', font: '13px/1.9 \'JetBrains Mono\',monospace', color: '#45425F' }}>
+      <div style={{ position: 'relative', minHeight: '460px', paddingTop: '96px' }}>
+      <div className="pop" style={{ position: 'absolute', left: '0', top: '0', zIndex: '2', padding: '14px 18px', borderRadius: '18px', background: '#FFFFFF', boxShadow: '0 18px 30px -18px rgba(69,66,95,.45)', font: '13px/1.9 \'JetBrains Mono\',monospace', color: '#45425F' }}>
       <span className="type">SELECT * FROM ideas</span><br />
       <span className="type t2">WHERE useful = true;</span><br />
       <span className="type t3" style={{ color: '#3F7A55' }}>-- 3 rows, 12ms</span>
       </div>
-      <div className="pop" style={{ position: 'absolute', right: '0', top: '150px', zIndex: '2', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#2F5D46', boxShadow: 'inset 0 0 0 2px #A6DEB9,0 14px 26px -16px rgba(47,93,70,.5)', fontSize: '14px', animationDelay: '2.6s' }}><span className="zh">呱！明天要扣 NT$390</span><span className="en">Ribbit! NT$390 due tomorrow</span></div>
+      <div className="pop" style={{ position: 'absolute', right: '0', top: '36px', zIndex: '2', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#2F5D46', boxShadow: 'inset 0 0 0 2px #A6DEB9,0 14px 26px -16px rgba(47,93,70,.5)', fontSize: '14px', animationDelay: '2.6s' }}><span className="zh">呱！明天要扣 NT$390</span><span className="en">Ribbit! NT$390 due tomorrow</span></div>
       <ArmoredBearScene />
       </div>
       </div>
