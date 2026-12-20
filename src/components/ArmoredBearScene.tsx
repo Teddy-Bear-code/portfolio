@@ -1,9 +1,11 @@
 // 首頁 hero 的盔甲熊：坐在辦公椅上用筆電打字（動畫寫在 pages/home.css 的 ab- 區塊）
+import { JianJian } from './JianJian';
+
 const B = '/mascot/armored-bear/';
 
 export function ArmoredBearScene() {
   return (
-    <svg className="ab" viewBox="170 20 920 1210" role="img" aria-label="穿盔甲的泰迪熊坐在辦公椅上用筆電打字，桌上有咖啡和呱呱帳的綠色小青蛙 / An armored teddy bear sitting in an office chair typing on a laptop, with coffee and a little green frog on the desk">
+    <svg className="ab" viewBox="100 20 990 1210" role="img" aria-label="穿盔甲的泰迪熊坐在辦公椅上用筆電打字，桌上有咖啡和呱呱帳的綠色小青蛙 / An armored teddy bear sitting in an office chair typing on a laptop, with coffee and a little green frog on the desk and Sweat You There's waving seal mascot beside it">
       <defs>
         <linearGradient id="ab-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#DCE4EF" /><stop offset="1" stopColor="#B9C6D8" /></linearGradient>
         <radialGradient id="ab-glow" cx="50%" cy="55%" r="50%"><stop offset="0" stopColor="#E9F6FF" stopOpacity=".9" /><stop offset="1" stopColor="#E9F6FF" stopOpacity="0" /></radialGradient>
@@ -65,6 +67,12 @@ export function ArmoredBearScene() {
           <path d="M447 342 q11 8 22 0" stroke="#2F5D46" strokeWidth="3" fill="none" strokeLinecap="round" />
           <circle cx="445" cy="342" r="2.4" fill="#E8B860" /><circle cx="471" cy="342" r="2.4" fill="#E8B860" />
         </g>
+      </g>
+      <JianJian x={104} y={989} size={260} />
+      <g className="ab-jjpop" aria-hidden="true">
+        <rect x="150" y="918" width="214" height="60" rx="22" fill="#FFFFFF" stroke="#F3B3A6" strokeWidth="3" />
+        <text className="zh" x="257" y="958" textAnchor="middle" fontFamily="'Noto Sans TC',system-ui,sans-serif" fontSize="27" fontWeight="700" fill="#B43A28">今天動了沒？</text>
+        <text className="en" x="257" y="958" textAnchor="middle" fontFamily="'Noto Sans TC',system-ui,sans-serif" fontSize="27" fontWeight="700" fill="#B43A28">Moved today?</text>
       </g>
       <g fontFamily="'JetBrains Mono',ui-monospace,monospace" fontSize="34" fontWeight="700" aria-hidden="true">
         <text className="ab-fly" x="805" y="560" fill="#45425F">{'{ }'}</text>
