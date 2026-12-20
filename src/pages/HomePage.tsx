@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { AppleLogo } from '../components/AppleLogo';
+import { ArmoredBearScene } from '../components/ArmoredBearScene';
 import { Link } from '../lib/Link';
 import { applyDocumentMeta } from '../lib/documentMeta';
 import './home.css';
@@ -206,57 +207,7 @@ export function HomePage() {
       <span className="type t3" style={{ color: '#3F7A55' }}>-- 3 rows, 12ms</span>
       </div>
       <div className="pop" style={{ position: 'absolute', right: '0', top: '150px', zIndex: '2', padding: '12px 16px', borderRadius: '18px 18px 4px 18px', background: '#FFFFFF', color: '#2F5D46', boxShadow: 'inset 0 0 0 2px #A6DEB9,0 14px 26px -16px rgba(47,93,70,.5)', fontSize: '14px', animationDelay: '2.6s' }}><span className="zh">呱！明天要扣 NT$390</span><span className="en">Ribbit! NT$390 due tomorrow</span></div>
-      <svg viewBox="0 0 560 460" width="100%" style={{ position: 'absolute', inset: 'auto 0 0 0', height: 'auto' }} role="img" aria-label="一隻耳朵是程式括號的熊坐在筆電後面打字寫程式，旁邊有咖啡和呱呱帳的綠色小青蛙 / A bear with code-bracket ears typing behind a laptop, next to coffee and a little green frog">
-      <defs><clipPath id="hd"><circle cx="270" cy="196" r="82" /></clipPath><clipPath id="bd"><path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" /></clipPath></defs>
-      <ellipse cx="290" cy="440" rx="270" ry="40" fill="#BCD3EE" />
-      <circle cx="470" cy="90" r="46" fill="#FFF3D1" />
-      <path d="M150 430 Q150 270 270 262 Q390 270 390 430Z" fill="#45425F" />
-      <g clipPath="url(#bd)"><ellipse cx="380" cy="350" rx="80" ry="120" fill="#3A374F" /></g>
-      <ellipse cx="270" cy="352" rx="62" ry="58" fill="#FDF3E4" opacity=".9" />
-      <circle cx="200" cy="126" r="34" fill="#45425F" /><circle cx="340" cy="126" r="34" fill="#45425F" />
-      <path d="M206 112l-14 14 14 14M334 112l14 14-14 14" stroke="#93B4E0" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="270" cy="196" r="82" fill="#45425F" />
-      <g clipPath="url(#hd)"><circle cx="330" cy="230" r="80" fill="#3A374F" /></g>
-      <path d="M212 150 Q236 122 270 118" stroke="#615D80" strokeWidth="7" fill="none" strokeLinecap="round" />
-      <ellipse cx="270" cy="222" rx="42" ry="32" fill="#FDF3E4" />
-      <ellipse cx="270" cy="208" rx="11" ry="8" fill="#2E2B42" />
-      <path d="M258 228 Q270 238 282 228" stroke="#2E2B42" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      <rect x="286" y="236" width="14" height="5" rx="2" fill="#E8B860" />
-      <ellipse className="blink" cx="238" cy="182" rx="7" ry="9" fill="#1E1C2C" />
-      <ellipse className="blink" cx="302" cy="182" rx="7" ry="9" fill="#1E1C2C" />
-      <circle cx="222" cy="214" r="10" fill="#F2B8B5" opacity=".55" /><circle cx="318" cy="214" r="10" fill="#F2B8B5" opacity=".55" />
-      <rect x="40" y="372" width="490" height="22" rx="8" fill="#E2C391" />
-      <rect x="40" y="390" width="490" height="10" rx="4" fill="#C9A672" />
-      <ellipse className="glow" cx="270" cy="268" rx="78" ry="12" fill="#EEF8FF" opacity=".75" />
-      <g className="tap"><path d="M168 314 Q176 342 206 354" stroke="#2E2B42" strokeWidth="28" fill="none" strokeLinecap="round" /><path d="M168 314 Q176 342 206 354" stroke="#56527A" strokeWidth="22" fill="none" strokeLinecap="round" /><ellipse cx="212" cy="356" rx="20" ry="11" fill="#45425F" /></g>
-      <g className="tap r"><path d="M372 314 Q364 342 334 354" stroke="#2E2B42" strokeWidth="28" fill="none" strokeLinecap="round" /><path d="M372 314 Q364 342 334 354" stroke="#56527A" strokeWidth="22" fill="none" strokeLinecap="round" /><ellipse cx="328" cy="356" rx="20" ry="11" fill="#45425F" /></g>
-      <rect x="186" y="268" width="168" height="100" rx="12" fill="#C9D3E2" stroke="#A3B1C7" strokeWidth="3" />
-      <path d="M196 280 Q196 276 200 276 L236 276" stroke="#FFFFFF" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".8" />
-      <circle cx="270" cy="318" r="14" fill="#E8B860" /><path d="M264 318h-4M276 318h4" stroke="#45425F" strokeWidth="2.5" strokeLinecap="round" />
-      <rect x="192" y="364" width="156" height="6" rx="3" fill="#8E9AB0" />
-      <path d="M174 370 L366 370 Q374 370 376 376 L378 382 L162 382 L164 376 Q166 370 174 370Z" fill="#B3BFD2" />
-      <rect x="246" y="377" width="48" height="3" rx="1.5" fill="#97A4BB" />
-      <g fontFamily="'JetBrains Mono',ui-monospace,monospace" fontSize="17" fontWeight="700" aria-hidden="true">
-      <text className="fly" x="330" y="270" fill="#45425F">{'{'} {'}'}</text>
-      <text className="fly f2" x="300" y="266" fill="#4E73A8">&lt;/&gt;</text>
-      <text className="fly f3" x="344" y="276" fill="#9A6A16">;</text>
-      </g>
-      <rect x="80" y="330" width="40" height="42" rx="8" fill="#FFFFFF" /><rect x="100" y="330" width="20" height="42" rx="6" fill="#E9EFF7" />
-      <path d="M80 342 q-16 0 -16 12 q0 12 16 12" stroke="#FFFFFF" strokeWidth="6" fill="none" />
-      <path className="steam" d="M92 318 q-6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <path className="steam s2" d="M108 318 q6 -10 0 -20" stroke="#FFFFFF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <g className="bob">
-      <ellipse cx="458" cy="371" rx="56" ry="6" fill="#C9A672" opacity=".5" />
-      <circle cx="440" cy="304" r="8" fill="#E8B860" stroke="#2F5D46" strokeWidth="3" />
-      <circle cx="476" cy="304" r="8" fill="#E8B860" stroke="#2F5D46" strokeWidth="3" />
-      <path d="M410 370 Q406 310 458 310 Q510 310 506 370 Z" fill="#A6DEB9" stroke="#2F5D46" strokeWidth="3.5" strokeLinejoin="round" />
-      <ellipse cx="458" cy="358" rx="30" ry="12" fill="#FDF3E4" />
-      <circle cx="442" cy="333" r="4.5" fill="#1E1C2C" /><circle cx="474" cy="333" r="4.5" fill="#1E1C2C" />
-      <circle cx="443.5" cy="331.5" r="1.5" fill="#FFFFFF" /><circle cx="475.5" cy="331.5" r="1.5" fill="#FFFFFF" />
-      <path d="M447 342 q11 8 22 0" stroke="#2F5D46" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <circle cx="445" cy="342" r="2.4" fill="#E8B860" /><circle cx="471" cy="342" r="2.4" fill="#E8B860" />
-      </g>
-      </svg>
+      <ArmoredBearScene />
       </div>
       </div>
 
