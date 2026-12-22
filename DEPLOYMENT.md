@@ -57,8 +57,8 @@
 
 ## 👁 瀏覽次數計數器（Cloudflare 設定）
 
-程式碼已包含 `functions/api/views.ts`（Pages Function）與頁尾 UI。
-**此 repo 不會自動建立 D1**；合併 PR 前後請由帳號擁有者在 Cloudflare 完成下列步驟。
+程式碼已包含 `functions/api/views.ts`（Pages Function）、`public/_routes.json` 與頁尾 UI。
+**此 repo 不會自動建立 D1 / Rate Limit 資源**；合併 PR 前後請由帳號擁有者在 Cloudflare 完成下列步驟。
 目標專案：`teddylee`（帳號 `dc6872391471a539c2c5bc4cda8784e0`）。
 **不要**改動或刪除既有的 `teddy-portfolio` Pages 專案。
 
@@ -88,7 +88,6 @@
      ```
    - 或 API：
      ```bash
-     # 將 SQL 內容 POST 到 D1 query endpoint
      curl -X POST "https://api.cloudflare.com/client/v4/accounts/dc6872391471a539c2c5bc4cda8784e0/d1/database/$D1_DATABASE_ID/query" \
        -H "Authorization: Bearer $CF_API_TOKEN" \
        -H "Content-Type: application/json" \
@@ -101,44 +100,68 @@
      - Variable name: `DB`  
      - D1 database: `teddylee-page-views`  
      - 對 **Production** 與 **Preview** 各加一次（或依 UI 套用到兩個環境）
-   - 或 API（先查 project 細節取得現有設定，再更新 bindings；token 需含 `Account.Cloudflare Pages:Edit` + `Account.D1:Edit`）：
+   - 或 API（先 GET project 再合併後 PUT；token 需 `Account.Cloudflare Pages:Edit` + `Account.D1:Edit`）：
      ```bash
      curl "https://api.cloudflare.com/client/v4/accounts/dc6872391471a539c2c5bc4cda8784e0/pages/projects/teddylee" \
        -H "Authorization: Bearer $CF_API_TOKEN"
-
-     # 綁定範例（PUT 會覆寫 deployment_configs；請先 GET 後合併既有欄位再送出）
      # production / preview 的 d1_databases 皆需包含：
      # { "DB": { "id": "$D1_DATABASE_ID" } }
      ```
 
-4. **（選用）設定起始值 `VIEWS_SEED`**
-   - 僅在 `page_views` 尚無 `id = 'site'` 列時使用（例如對齊 Web Analytics 約 120 次）
-   - Dashboard：`teddylee` → Settings → Environment variables  
-     - Name: `VIEWS_SEED`  
-     - Value: `120`（或你要的整數）  
-     - 套用到 Production（Preview 可另設或省略）
-   - 第一次有人造訪並成功 POST `/api/views` 時，會 `INSERT OR IGNORE` 該 seed 再原子 `UPDATE … SET n = n + 1 RETURNING n`；之後可刪除 `VIEWS_SEED`，不影響已寫入的數字
-   - 也可在 migration 註解裡手動 `INSERT OR IGNORE INTO page_views (id, n) VALUES ('site', 120);`（二選一即可）
+4. **確認 `_routes.json` 會進建置產物**
+   - 來源：`public/_routes.json`（Vite 會複製到 `dist/_routes.json`）
+   - 內容：`include: ["/api/views"]` only → **只有** `/api/views` 會觸發 Pages Function；其餘靜態資產維持免費 static requests
+   - 部署後可在 Pages 部署詳情的 Functions / Routes 確認
 
-5. **合併本 PR 後重新部署**
+5. **（選用）設定起始值 `VIEWS_SEED`**
+   - 僅在 `page_views` 尚無 `id = 'site'` 列時使用（例如對齊 Web Analytics 約 120 次）
+   - Dashboard：`teddylee` → Settings → Environment variables → `VIEWS_SEED=120`（Production）
+   - 第一次成功計數寫入後可刪除；或在 migration 手動 `INSERT OR IGNORE … ('site', 120)`
+
+6. **Rate limiting binding（目前 Pages 不支援 — 僅作說明）**
+   - Cloudflare 相容表：**Rate Limiting binding 僅 Workers ✅，Pages ❌**
+   - 程式會先檢查可選 binding 名稱 `VIEWS_RATE_LIMIT`；若存在（例如未來 Pages 支援，或改部署為 Worker）則用它做 per-IP limit
+   - **現況不必、也無法**在 `teddylee` Pages 專案掛 Rate Limiting binding
+   - **內建後備（已實作）**：以 `caches.default` 做 per-IP、每 colo 約 60 秒內最多 5 次寫入嘗試；超限只回傳總數、不寫 D1
+   - 若日後遷到 Workers，可在 wrangler 加：
+     ```toml
+     [[ratelimits]]
+     name = "VIEWS_RATE_LIMIT"
+     namespace_id = "1001"   # 帳號內自訂正整數字串
+       [ratelimits.simple]
+       limit = 5
+       period = 60
+     ```
+
+7. **合併本 PR 後重新部署**
    - 推到 `main` 觸發 Pages 建置，或 Dashboard 手動 Retry deployment
    - Binding / 環境變數變更後通常需要 **重新部署** 才會生效
 
-6. **驗證**
-   - 開啟 https://teddylee.pages.dev ，捲到頁尾應見「瀏覽次數 N」／英文模式「Page views N」
-   - `curl -X POST https://teddylee.pages.dev/api/views` 應回 `{ "views": <number>, "counted": true }`
-   - 本地 `npm run dev` / `npm run build` **不需** D1；API 失敗時計數器會隱藏，不擋渲染
+8. **驗證**
+   - 開啟 https://teddylee.pages.dev ，捲到頁尾應見「瀏覽次數 N」／「Page views N」
+   - 瀏覽器同日再整理：應走 GET（或 POST 但 `counted: false`），數字不應每次 +1
+   - 無 Origin 的 `curl -X POST https://teddylee.pages.dev/api/views` → `counted: false`（不寫入）
+   - 模擬瀏覽器寫入：
+     ```bash
+     curl -X POST https://teddylee.pages.dev/api/views \
+       -H "Origin: https://teddylee.pages.dev" \
+       -H "User-Agent: Mozilla/5.0 (test)"
+     # → counted: true（首次）
+     ```
+   - `curl https://teddylee.pages.dev/api/views` → 只讀；回應含 `Cache-Control` / ~60s edge cache
+   - 本地 `npm run dev` / `npm run build` **不需** D1；API 失敗時計數器隱藏
 
-### 行為摘要
+### 防濫用行為摘要
 
-| 項目 | 說明 |
+| 防護 | 說明 |
 |------|------|
-| Endpoint | `POST /api/views` 遞增並回傳；`GET /api/views` 只讀 |
-| 儲存 | D1 `page_views`，`UPDATE … SET n = n + 1 RETURNING n` |
-| Binding | `DB` → database `teddylee-page-views` |
-| Bot / prefetch | 依 User-Agent、`Purpose` / `Sec-Purpose` 略過遞增 |
-| 失敗 | Function 回 503；前端隱藏數字 |
-| 授權 | 自寫、無第三方套件；可商用 |
+| `_routes.json` | 僅 `/api/views` 計入 Functions 用量；靜態頁面不觸發 Function |
+| 每日一次（瀏覽器） | `localStorage` + cookie `teddylee_views_day`；當日再訪只 GET |
+| POST 寫入條件 | 須有 `teddylee.pages.dev` / `*.teddylee.pages.dev`（或同 host）的 Origin/Referer；已知 bot UA / prefetch 不寫入 |
+| Per-IP rate limit | 優先 `VIEWS_RATE_LIMIT`（Pages 尚不支援）；否則 Cache API 後備（5 次 / 60s / IP / colo） |
+| 讀取快取 | GET（與未寫入的回應）經 `Cache-Control` + `caches.default` 約 60 秒，降低 D1 讀壓 |
+| 儲存 | D1 `UPDATE … SET n = n + 1 RETURNING n` |
+| 失敗 | Function 503；前端隱藏數字 |
 
 ### 方式二：使用 Wrangler CLI
 
