@@ -47,14 +47,98 @@
    Root directory:      / （保持空白或填 /）
    ```
 
-5. **環境變數**（選填）
-   - 此專案目前不需要環境變數
-   - 未來如需要可在 Settings > Environment variables 新增
+5. **環境變數與綁定**（頁尾瀏覽次數需要）
+   - 見下方「瀏覽次數計數器（Cloudflare 設定）」；未綁定時網站仍可運作，計數器會隱藏
 
 6. **完成部署**
    - 點擊 **Save and Deploy**
    - 等待首次建置完成（約 1-2 分鐘）
    - 部署完成後會獲得一個 `*.pages.dev` 網址
+
+## 👁 瀏覽次數計數器（Cloudflare 設定）
+
+程式碼已包含 `functions/api/views.ts`（Pages Function）與頁尾 UI。
+**此 repo 不會自動建立 D1**；合併 PR 前後請由帳號擁有者在 Cloudflare 完成下列步驟。
+目標專案：`teddylee`（帳號 `dc6872391471a539c2c5bc4cda8784e0`）。
+**不要**改動或刪除既有的 `teddy-portfolio` Pages 專案。
+
+### 檢查清單
+
+1. **建立 D1 database**
+   - Database name：`teddylee-page-views`
+   - Dashboard：Workers & Pages → D1 → Create database  
+   - 或 API / Wrangler：
+     ```bash
+     npx wrangler d1 create teddylee-page-views
+     # 或
+     curl -X POST "https://api.cloudflare.com/client/v4/accounts/dc6872391471a539c2c5bc4cda8784e0/d1/database" \
+       -H "Authorization: Bearer $CF_API_TOKEN" \
+       -H "Content-Type: application/json" \
+       --data '{"name":"teddylee-page-views"}'
+     ```
+   - 記下回傳的 `uuid` / `database_id`（以下稱 `$D1_DATABASE_ID`）
+
+2. **套用 schema（migration）**
+   - 檔案：`migrations/0001_create_page_views.sql`
+   - 表：`page_views (id TEXT PRIMARY KEY, n INTEGER NOT NULL)`；計數列 `id = 'site'`
+   - Wrangler：
+     ```bash
+     npx wrangler d1 execute teddylee-page-views --remote \
+       --file=./migrations/0001_create_page_views.sql
+     ```
+   - 或 API：
+     ```bash
+     # 將 SQL 內容 POST 到 D1 query endpoint
+     curl -X POST "https://api.cloudflare.com/client/v4/accounts/dc6872391471a539c2c5bc4cda8784e0/d1/database/$D1_DATABASE_ID/query" \
+       -H "Authorization: Bearer $CF_API_TOKEN" \
+       -H "Content-Type: application/json" \
+       --data '{"sql":"CREATE TABLE IF NOT EXISTS page_views (id TEXT PRIMARY KEY NOT NULL, n INTEGER NOT NULL DEFAULT 0 CHECK (n >= 0));"}'
+     ```
+
+3. **把 D1 綁到 Pages 專案 `teddylee`（production 與 preview）**
+   - Binding **variable name** 必須是：`DB`
+   - Dashboard：Workers & Pages → `teddylee` → Settings → Bindings → Add → D1 database  
+     - Variable name: `DB`  
+     - D1 database: `teddylee-page-views`  
+     - 對 **Production** 與 **Preview** 各加一次（或依 UI 套用到兩個環境）
+   - 或 API（先查 project 細節取得現有設定，再更新 bindings；token 需含 `Account.Cloudflare Pages:Edit` + `Account.D1:Edit`）：
+     ```bash
+     curl "https://api.cloudflare.com/client/v4/accounts/dc6872391471a539c2c5bc4cda8784e0/pages/projects/teddylee" \
+       -H "Authorization: Bearer $CF_API_TOKEN"
+
+     # 綁定範例（PUT 會覆寫 deployment_configs；請先 GET 後合併既有欄位再送出）
+     # production / preview 的 d1_databases 皆需包含：
+     # { "DB": { "id": "$D1_DATABASE_ID" } }
+     ```
+
+4. **（選用）設定起始值 `VIEWS_SEED`**
+   - 僅在 `page_views` 尚無 `id = 'site'` 列時使用（例如對齊 Web Analytics 約 120 次）
+   - Dashboard：`teddylee` → Settings → Environment variables  
+     - Name: `VIEWS_SEED`  
+     - Value: `120`（或你要的整數）  
+     - 套用到 Production（Preview 可另設或省略）
+   - 第一次有人造訪並成功 POST `/api/views` 時，會 `INSERT OR IGNORE` 該 seed 再原子 `UPDATE … SET n = n + 1 RETURNING n`；之後可刪除 `VIEWS_SEED`，不影響已寫入的數字
+   - 也可在 migration 註解裡手動 `INSERT OR IGNORE INTO page_views (id, n) VALUES ('site', 120);`（二選一即可）
+
+5. **合併本 PR 後重新部署**
+   - 推到 `main` 觸發 Pages 建置，或 Dashboard 手動 Retry deployment
+   - Binding / 環境變數變更後通常需要 **重新部署** 才會生效
+
+6. **驗證**
+   - 開啟 https://teddylee.pages.dev ，捲到頁尾應見「瀏覽次數 N」／英文模式「Page views N」
+   - `curl -X POST https://teddylee.pages.dev/api/views` 應回 `{ "views": <number>, "counted": true }`
+   - 本地 `npm run dev` / `npm run build` **不需** D1；API 失敗時計數器會隱藏，不擋渲染
+
+### 行為摘要
+
+| 項目 | 說明 |
+|------|------|
+| Endpoint | `POST /api/views` 遞增並回傳；`GET /api/views` 只讀 |
+| 儲存 | D1 `page_views`，`UPDATE … SET n = n + 1 RETURNING n` |
+| Binding | `DB` → database `teddylee-page-views` |
+| Bot / prefetch | 依 User-Agent、`Purpose` / `Sec-Purpose` 略過遞增 |
+| 失敗 | Function 回 503；前端隱藏數字 |
+| 授權 | 自寫、無第三方套件；可商用 |
 
 ### 方式二：使用 Wrangler CLI
 

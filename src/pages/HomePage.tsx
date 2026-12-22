@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { AppleLogo } from '../components/AppleLogo';
 import { ArmoredBearScene } from '../components/ArmoredBearScene';
+import { PageViews } from '../components/PageViews';
 import { Link } from '../lib/Link';
 import { applyDocumentMeta } from '../lib/documentMeta';
 import './home.css';
@@ -433,6 +434,7 @@ export function HomePage() {
       <div className="badge"><svg width="132" height="132" viewBox="0 0 64 64" aria-hidden="true"><circle cx="15" cy="16" r="11" fill="#45425F" /><circle cx="49" cy="16" r="11" fill="#45425F" /><circle cx="32" cy="36" r="24" fill="#45425F" /><path d="M17 12l-4 4 4 4M47 12l4 4-4 4" stroke="#93B4E0" strokeWidth="2.5" fill="none" strokeLinecap="round" /><rect x="22" y="26" width="16" height="4.5" fill="#FDF3E4" /><rect x="27.8" y="26" width="4.5" height="20" fill="#FDF3E4" /><rect x="35" y="42" width="9" height="4" fill="#E8B860" /></svg></div>
       </div>
       <p style={{ margin: '28px 0 0', textAlign: 'center', fontSize: '14px', color: '#6E6A88' }}>© 2026 Teddy Lee</p>
+      <PageViews bilingual className="page-views" />
       </section>
 
 

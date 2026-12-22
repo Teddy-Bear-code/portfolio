@@ -232,3 +232,6 @@
 .pg .sc{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#FDF3E4;background:rgba(253,243,228,.08);box-shadow:inset 0 0 0 1.5px rgba(253,243,228,.4);transition:background .2s,color .2s,transform .2s}
 .pg .sc svg{width:21px;height:21px}
 .pg .sc:hover{background:#E8B860;color:#2E2B42;transform:translateY(-2px)}
+
+/* 頁尾瀏覽次數（API 失敗時元件不渲染） */
+.pg .page-views{margin:8px 0 0;text-align:center;font-size:13px;color:#8A869E;letter-spacing:.02em}

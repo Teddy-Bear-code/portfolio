@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { profile } from '../data';
+import { PageViews } from './PageViews';
 
 export function Footer() {
   const [currentYear] = useState(() => new Date().getFullYear());
@@ -57,6 +58,7 @@ export function Footer() {
             <p className="text-gray-600 text-xs">
               * 公司名稱、客戶與內部資料恕不公開
             </p>
+            <PageViews className="text-gray-600 text-xs mt-3" />
           </div>
         </div>
       </div>
