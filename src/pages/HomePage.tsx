@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { AppleLogo } from '../components/AppleLogo';
 import { ArmoredBearScene } from '../components/ArmoredBearScene';
+import { ViewSwitch } from '../components/ViewSwitch';
 import { Link } from '../lib/Link';
 import { applyDocumentMeta } from '../lib/documentMeta';
+import { useLang, type Lang } from '../lib/useLang';
 import './home.css';
-
-type Lang = 'zh' | 'en';
-
-const LANG_KEY = 'teddylee.lang';
 
 const COPY: Record<Lang, { g: string; h: [string, string, string]; p: string }> = {
   zh: {
@@ -118,31 +116,12 @@ function Typewriter({ lang }: { lang: Lang }) {
   );
 }
 
-function initialLang(): Lang {
-  try {
-    const saved = window.localStorage.getItem(LANG_KEY);
-    if (saved === 'zh' || saved === 'en') return saved;
-  } catch {
-    /* storage blocked */
-  }
-  return 'zh';
-}
-
 export function HomePage() {
-  const [lang, setLang] = useState<Lang>(initialLang);
+  const [lang, toggleLang] = useLang();
 
   useEffect(() => {
     applyDocumentMeta('/');
   }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = lang === 'zh' ? 'zh-Hant-TW' : 'en';
-    try {
-      window.localStorage.setItem(LANG_KEY, lang);
-    } catch {
-      /* storage blocked */
-    }
-  }, [lang]);
 
   // 疊卡在螢幕不夠高時，讓卡片底部仍留在畫面內，不會被下一張蓋住看不到
   useEffect(() => {
@@ -162,24 +141,23 @@ export function HomePage() {
     };
   }, []);
 
-  const toggleLang = useCallback(() => setLang((l) => (l === 'zh' ? 'en' : 'zh')), []);
-
   return (
     <div className={`pg lang-${lang}`} style={{ '--ac': '#E8B860' } as CSSProperties}>
 
 
       <header className="top">
       <div className="bar">
-      <a href="#top" className="h" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '20px' }}>
+      <a href="#top" aria-label="Teddy Lee" className="h" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '20px' }}>
       <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><circle cx="15" cy="16" r="11" fill="#45425F" /><circle cx="49" cy="16" r="11" fill="#45425F" /><circle cx="32" cy="36" r="24" fill="#45425F" /><path d="M17 12l-4 4 4 4M47 12l4 4-4 4" stroke="#93B4E0" strokeWidth="2.5" fill="none" strokeLinecap="round" /><rect x="22" y="26" width="16" height="4.5" fill="#FDF3E4" /><rect x="27.8" y="26" width="4.5" height="20" fill="#FDF3E4" /><rect x="35" y="42" width="9" height="4" fill="#E8B860" /></svg>
-      Teddy Lee</a>
+      <span className="logo-name">Teddy Lee</span></a>
       <nav className="nav"><a href="#work"><span className="zh">作品</span><span className="en">Work</span></a><a href="#skills"><span className="zh">能力</span><span className="en">Skills</span></a><a href="#exp"><span className="zh">經歷</span><span className="en">Experience</span></a></nav>
       <div className="right">
+      <ViewSwitch mode="standard" lang={lang} />
       <a className="ic gh" href="https://github.com/Teddy-Bear-code" target="_blank" rel="noopener" aria-label="GitHub"><svg className="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" /></svg></a>
       <a className="ic ap" href="https://apps.apple.com/tw/app/id6822406484" target="_blank" rel="noopener" aria-label="App Store：呱呱帳 / Ribbill on the App Store"><AppleLogo /></a>
       <button type="button" className="lang" onClick={toggleLang} aria-label="切換語言 / Switch language">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#45425F" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.6 2.6 3.9 5.8 3.9 9.5s-1.3 6.9-3.9 9.5c-2.6-2.6-3.9-5.8-3.9-9.5S9.4 5.1 12 2.5z" /></svg>
-      <span className="zh">English</span><span className="en">中文</span>
+      <span className="lt"><span className="zh">English</span><span className="en">中文</span></span>
       </button>
       <a href="#contact" className="btn b1 cbtn" style={{ minHeight: '42px', padding: '0 18px', fontSize: '14px' }}><svg className="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg><span className="zh">聯絡我</span><span className="en">Contact</span></a>
       </div>
