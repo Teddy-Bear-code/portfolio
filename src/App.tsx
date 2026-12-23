@@ -4,15 +4,10 @@ import { AiOfficePage } from './pages/AiOfficePage';
 import { RouterProvider } from './lib/RouterProvider';
 import { useRouter } from './lib/useRouter';
 import { navigate } from './lib/navigate';
-import { savedView, supports3D } from './lib/viewMode';
+import { supports3D } from './lib/viewMode';
 
 // 3D 的程式和模型只有切到 3D 版才下載
 const StudioPage = lazy(() => import('./pages/StudioPage'));
-
-// 第一次打開首頁時，回到上次選的版本；帶錨點的連結照常開一般版
-if (window.location.pathname === '/' && !window.location.hash && savedView() === '3d' && supports3D()) {
-  window.history.replaceState({}, '', '/3d');
-}
 
 function AppRoutes() {
   const { path } = useRouter();

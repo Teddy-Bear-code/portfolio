@@ -1,21 +1,4 @@
-const KEY = 'teddylee.view';
 export type ViewMode = 'standard' | '3d';
-
-export function savedView(): ViewMode {
-  try {
-    return window.localStorage.getItem(KEY) === '3d' ? '3d' : 'standard';
-  } catch {
-    return 'standard';
-  }
-}
-
-export function saveView(v: ViewMode) {
-  try {
-    window.localStorage.setItem(KEY, v);
-  } catch {
-    /* storage blocked */
-  }
-}
 
 let cached: boolean | undefined;
 

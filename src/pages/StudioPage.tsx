@@ -3,7 +3,6 @@ import { ViewSwitch } from '../components/ViewSwitch';
 import { Link } from '../lib/Link';
 import { applyDocumentMeta } from '../lib/documentMeta';
 import { useLang } from '../lib/useLang';
-import { saveView } from '../lib/viewMode';
 import { EntryView } from '../studio3d/EntryView';
 import { CONTENT, TOUR, UI, WORKS, type StopKey } from '../studio3d/content';
 import { createStudio, type Studio } from '../studio3d/engine';
@@ -59,8 +58,6 @@ export default function StudioPage() {
     let s: Studio;
     const failed = (e: unknown) => {
       console.error(e);
-      // 載入失敗就別再自動帶人進 3D 版
-      saveView('standard');
       setState('failed');
     };
     try {
