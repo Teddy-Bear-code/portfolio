@@ -1,8 +1,13 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { HomePage } from './pages/HomePage';
 import { AiOfficePage } from './pages/AiOfficePage';
 import { RouterProvider } from './lib/RouterProvider';
 import { useRouter } from './lib/useRouter';
+import { navigate } from './lib/navigate';
+import { supports3D } from './lib/viewMode';
+
+// 3D 的程式和模型只有切到 3D 版才下載
+const StudioPage = lazy(() => import('./pages/StudioPage'));
 
 function AppRoutes() {
   const { path } = useRouter();
@@ -17,11 +22,21 @@ function AppRoutes() {
         return;
       }
     }
+    // 這台裝置跑不動 3D，網址也一起回到一般版
+    if (path === '/3d' && !supports3D()) navigate('/');
     window.scrollTo(0, 0);
   }, [path]);
 
   if (path === '/ai-office') {
     return <AiOfficePage />;
+  }
+
+  if (path === '/3d' && supports3D()) {
+    return (
+      <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#CFE2F7' }} />}>
+        <StudioPage />
+      </Suspense>
+    );
   }
 
   return <HomePage />;

@@ -1,0 +1,5 @@
+.vsw{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:#EEF4FB}
+.vsw a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:46px;padding:0 13px;border-radius:999px;font:500 14px 'Noto Sans TC',system-ui,sans-serif;color:#5B5873;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.vsw a:hover{color:#2E2B42}
+.vsw a[aria-current]{background:#45425F;color:#FDF3E4}
+.vsw a:focus-visible{outline:3px solid #45425F;outline-offset:2px}

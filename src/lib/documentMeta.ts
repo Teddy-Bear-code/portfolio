@@ -12,6 +12,12 @@ const AI_OFFICE = {
   canonical: 'https://teddylee.pages.dev/ai-office',
 };
 
+const STUDIO = {
+  title: 'Teddy Lee 的 3D 工作室 - Full-Stack Engineer',
+  description: '走進熊老闆的 3D 工作室，點房間裡的物件看 Teddy Lee 的作品、經歷和能力，也可以一頁讀完完整履歷。',
+  canonical: 'https://teddylee.pages.dev/3d',
+};
+
 function setMetaName(name: string, content: string) {
   let el = document.querySelector(`meta[name="${name}"]`);
   if (!el) {
@@ -43,7 +49,7 @@ function setCanonical(href: string) {
 }
 
 export function applyDocumentMeta(path: string) {
-  const meta = path === '/ai-office' ? AI_OFFICE : HOME;
+  const meta = path === '/ai-office' ? AI_OFFICE : path === '/3d' ? STUDIO : HOME;
   document.title = meta.title;
   setMetaName('description', meta.description);
   setCanonical(meta.canonical);
