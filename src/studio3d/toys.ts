@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { Season } from '../lib/season';
 import type { ToyKey } from './content';
-import { clamp, text, type Kit } from './kit';
+import { clamp, compact, text, type Kit } from './kit';
 import { LOOKS, flakeMat, flakeShape, paint } from './season3d';
 
 // 房間裡三個可以動手玩的東西：立燈拉繩、按住才蓋的核准章、可以抓起來丟的季節小球
@@ -26,7 +26,7 @@ const LEFT = -3.2, BACK = -2.7, RIGHT = 3.3, FRONT = 2.8;
 const PILE = new T.Vector3(0.62, FLOOR, 1.98);
 const PILE_R = 0.36;
 const HOLD = 0.7; // 按住幾秒才蓋下去
-const ROPE = 0.42;
+const ROPE = 0.4;
 /** 小球會撞到的家具：x、y、z 的範圍 */
 const SOLID: [number, number, number, number, number, number][] = [
   [-1, 1.9, 0.79, 0.98, -1.05, -0.05], [-0.95, -0.03, 0.98, 1.6, -0.95, -0.25], [0, 0.8, 0, 2.2, -1.7, -1.15],
@@ -39,9 +39,9 @@ const SOLID: [number, number, number, number, number, number][] = [
 export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (key: ToyKey) => void): Toys {
 
   // ---- 立燈拉繩
-  const anchor = new T.Vector3(2.7, 1.88, 0.66);
+  const anchor = new T.Vector3(2.78, 1.74, 0.575);
   const cord = k.group(scene, anchor.x, anchor.y, anchor.z);
-  const rope = k.cyl(cord, 0.011, 0.011, 1, '#8a5a3c', 0, -1, 0, 8);
+  const rope = k.cyl(cord, 0.012, 0.012, 1, '#c08a3e', 0, -1, 0, 8);
   const knob = k.ball(cord, 0.068, k.mat('#e8b04a', 0.35), 0, -ROPE, 0);
   const pull = { x: 0, y: 0, vx: 0, vy: 0, held: false, startX: 0, startY: 0, moved: false };
   const drawCord = () => {
@@ -88,6 +88,12 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (ke
   k.cyl(stamp, 0.105, 0.105, 0.055, '#6d4a34', 0, 0.02, 0, 32);
   k.cyl(stamp, 0.034, 0.055, 0.14, k.mat('#a8764a', 0.45), 0, 0.07, 0, 24);
   k.ball(stamp, 0.068, k.mat('#8a5a3c', 0.4), 0, 0.25, 0);
+  // 會動的紙和章各自合併，桌子本體也合成一個
+  paper.userData.live = stamp.userData.live = true;
+  seal.userData.live = true;
+  compact(table);
+  compact(paper);
+  compact(stamp);
   const rest = stamp.position.clone();
   const target = new T.Vector3(paper.position.x + 0.14, TOP + 0.014, 0.07);
   const reach = new T.Box3(new T.Vector3(-1.02, 0.3, 0.12), new T.Vector3(-0.12, 0.85, 0.9));
@@ -179,6 +185,12 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (ke
   }
   function roll(b: Ball, i: number, dt: number) {
     const p = b.o.position;
+    // 停下來的球不再算物理，只計時
+    if (b.idle > 0.6) {
+      b.idle += dt;
+      if (b.idle > 8 && (p.z < 0 || p.y > 0.6)) { b.r = 0.15; drop(b, i); }
+      return;
+    }
     b.v.y -= 9 * dt;
     p.addScaledVector(b.v, dt);
     collide(b, 0.45);
@@ -330,6 +342,7 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (ke
         if (p.ray.intersectPlane(plane, toWorld)) offset.subVectors(held.o.position, toWorld);
         into.setY(0).normalize();
         held.v.set(0, 0, 0);
+        held.idle = 0;
         held.o.userData.time = performance.now();
       }
     },
@@ -420,10 +433,12 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (ke
         const over = a.r + b.r - a.o.position.distanceTo(b.o.position);
         if (a !== held) a.o.position.addScaledVector(axis, -over / 2);
         if (b !== held) b.o.position.addScaledVector(axis, over / 2);
+        a.idle = b.idle = 0;
         const gap = b.v.dot(axis) - a.v.dot(axis);
         if (gap < 0) { a.v.addScaledVector(axis, gap * 0.85); b.v.addScaledVector(axis, -gap * 0.85); }
       }
-      if (bits && season) {
+      if (bits) bits.visible = bitList.some((b) => b.life > 0);
+      if (bits?.visible && season) {
         const light = season === 'spring' || season === 'autumn';
         const size = light ? LOOKS[season].size * 0.8 : 0.024;
         bitList.forEach((b, i) => {

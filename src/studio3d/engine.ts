@@ -97,6 +97,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   let season = opt.season;
   let toy: { key: ToyKey; id: number; unit: number } | null = null;
   const played = new Set<ToyKey>();
+  let lean = 0; // 跑不動時的省電等級，越高畫越少
   let peek = 0; // 手機蓋章時鏡頭靠近桌子，剩幾秒退回
   let nudge = { key: null as ToyKey | null, left: 4 };
 
@@ -250,6 +251,8 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     room.setSky(season ? LOOKS[season].sky : '#cfe2f7');
     if (season) {
       outside = makeSeason(season, canvas.clientWidth < 700);
+      outside.setNight(night);
+      outside.setAmount(1 - lean * 0.4);
       room.scene.add(outside.root);
     }
   }
@@ -417,7 +420,9 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   let last = 0;
   let sum = 0;
   let count = 0;
-  let even = false;
+  let turnShadow = 0;
+  let sayWidth = 0;
+  let nudgeHalf = 0;
   const v = new T.Vector3();
   function loop(ms: number) {
     const raw = (ms - last) / 1000;
@@ -427,10 +432,12 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     if (raw < 0.5) {
       sum += raw;
       if (++count === 50) {
-        if (sum / 50 > 0.026 && dpr > 1.1) {
-          dpr = Math.max(1.1, dpr * 0.82);
-          renderer.setPixelRatio(dpr);
-          size();
+        if (sum / 50 > 0.021) {
+          if (dpr > 1.1) {
+            dpr = Math.max(1.1, dpr * 0.82);
+            renderer.setPixelRatio(dpr);
+            size();
+          } else if (lean < 2) outside?.setAmount(1 - ++lean * 0.4); // 還是慢，就少飄一點
         }
         sum = count = 0;
       }
@@ -455,6 +462,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       night += (nightTo - night) * (1 - Math.exp(-dt * 5));
       if (Math.abs(nightTo - night) <= 0.001) night = nightTo;
       rm.setNight(night);
+      outside?.setNight(night);
     }
     if (bounce) {
       bounce.t += dt / 0.55;
@@ -487,8 +495,8 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     cam.setViewOffset(w, h, shiftX, shiftY, w, h);
     speak(dt, w, h);
     hint(dt, w);
-    even = !even;
-    if (even) renderer.shadowMap.needsUpdate = true;
+    // 影子每 3 格更新一次；有東西在動才加快
+    if (++turnShadow >= (toy ? 1 : 3)) { turnShadow = 0; renderer.shadowMap.needsUpdate = true; }
     renderer.render(rm.scene, cam);
   }
   /** 小提示一次只出現一個，跟著物件走 */
@@ -496,16 +504,17 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     const el = opt.nudge;
     nudge.left -= dt;
     if (nudge.left <= 0 || (nudge.key && played.has(nudge.key))) {
-      const rest = (['stamp', 'cord', 'ball'] as const).filter((k) => !played.has(k) && (k !== 'ball' || season));
-      const next = rest[(rest.indexOf(nudge.key as ToyKey) + 1) % rest.length] ?? null;
+      const rest = (['cord', 'ball'] as const).filter((k) => !played.has(k) && (k !== 'ball' || season));
+      const next = rest[(rest.indexOf(nudge.key as (typeof rest)[number]) + 1) % rest.length] ?? null;
       nudge = nudge.key ? { key: null, left: 1.2 } : { key: next, left: 4 };
-      if (nudge.key) el.dataset.of = nudge.key;
+      if (nudge.key) { el.dataset.of = nudge.key; nudgeHalf = el.offsetWidth / 2; }
     }
     const show = !!nudge.key && !current && !toy && !!toys;
-    el.dataset.on = show ? 'yes' : '';
+    const on = show ? 'yes' : '';
+    if (el.dataset.on !== on) el.dataset.on = on;
     if (!show) return;
     const s = screen(toys!.spot(nudge.key!));
-    const half = el.offsetWidth / 2;
+    const half = nudgeHalf;
     const under = nudge.key === 'cord';
     el.style.transform = `translate(${clamp(s.x, half + 8, w - half - 8)}px,${s.y + (under ? 12 : -10)}px) translate(-50%,${under ? 0 : -100}%)`;
   }
@@ -520,14 +529,18 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     }
     const el = opt.bubble;
     // 手機看全景時房間很小，泡泡會蓋住熊的臉，拉近才出現
-    if (!talk || (!current && w < 600)) { el.dataset.on = ''; return; }
+    if (!talk || (!current && w < 600)) {
+      if (el.dataset.on) el.dataset.on = '';
+      return;
+    }
     const a = actors[talk.who];
     v.copy(a.root.position);
     v.y += room!.spots[talk.who][0] + (current ? 0.04 : 0.36);
     v.project(cam);
-    el.dataset.who = talk.who;
-    el.dataset.on = 'yes';
-    const x = clamp(((v.x + 1) / 2) * w - 22, 12, Math.max(12, w - insets.right - el.offsetWidth - 12));
+    // 寬度換人說話時才量，每格都量會拖慢畫面
+    if (el.dataset.who !== talk.who || !sayWidth) { el.dataset.who = talk.who; sayWidth = el.offsetWidth; }
+    if (el.dataset.on !== 'yes') el.dataset.on = 'yes';
+    const x = clamp(((v.x + 1) / 2) * w - 22, 12, Math.max(12, w - insets.right - sayWidth - 12));
     const y = Math.max(((1 - v.y) / 2) * h, insets.top + 40);
     el.style.transform = `translate(${x}px,${y}px) translateY(-100%)`;
   }
@@ -549,7 +562,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       goStop(key);
     },
     close() { current = null; if (room) goHome(); },
-    setLang(lang) { kit.setLang(lang); },
+    setLang(lang) { kit.setLang(lang); sayWidth = 0; nudge = { key: null, left: 1 }; },
     setNight(on) { nightTo = on ? 1 : 0; },
     setSeason(s) {
       if (s === season) return;

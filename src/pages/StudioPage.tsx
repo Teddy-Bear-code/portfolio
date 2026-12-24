@@ -128,7 +128,7 @@ export default function StudioPage() {
         {(['bear', 'frog', 'seal'] as const).map((h) => <span key={h} data-of={h}>{t.bubbles[h]}</span>)}
       </div>
       <div ref={nudge} className="nudge" data-on="" aria-hidden="true">
-        {(['cord', 'stamp', 'ball'] as const).map((k) => <span key={k} data-of={k}>{t.toys[k]}</span>)}
+        {(['cord', 'ball'] as const).map((k) => <span key={k} data-of={k}>{t.toys[k]}</span>)}
       </div>
       {import.meta.env.VITE_SEASON_PREVIEW && <SeasonPreview season={season} onPick={setSeason} />}
       {hover && !stop && <div className="tip" style={{ left: hover.x, top: hover.y }} aria-hidden="true">{all[hover.key].label}</div>}
