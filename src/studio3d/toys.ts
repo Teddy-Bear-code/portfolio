@@ -2,6 +2,7 @@ import * as T from 'three';
 import type { Season } from '../lib/season';
 import type { ToyKey } from './content';
 import { clamp, compact, text, type Kit } from './kit';
+import { GROUND_Y } from './ground';
 import { LOOKS, flakeMat, flakeShape, paint } from './season3d';
 
 // 房間裡三個可以動手玩的東西：立燈拉繩、按住才蓋的核准章、可以抓起來丟的季節小球
@@ -16,7 +17,7 @@ export interface Toys {
   release: () => void;
   /** 玩具現在的位置 */
   spot: (key: ToyKey) => T.Vector3;
-  setSeason: (s: Season | null) => void;
+  setSeason: (s: Season) => void;
   update: (dt: number) => void;
   dispose: () => void;
 }
@@ -33,7 +34,7 @@ const SOLID: [number, number, number, number, number, number][] = [
   [1.15, 3.05, 0, 1.4, -2.65, -2.07], [-3.05, -2.15, 0, 1.8, -2.4, -1.7], [-2.2, -1.3, 0, 1.1, 0.95, 1.6],
   [-3.15, -2.7, 0, 0.8, 0.2, 1.5], [2.38, 2.95, 0, 0.95, -1.35, -0.2], [1.9, 2.85, 0, 0.9, 1, 1.9],
   [-0.6, 0.3, 0, 0.55, 1.5, 2], [1.15, 1.75, 0, 0.8, 1.85, 2.45], [2.75, 2.95, 0, 2.2, 0.35, 0.55],
-  [1.3, 1.8, 0.98, 1.6, -0.7, -0.2], [-1, -0.14, 0, 0.5, 0.18, 0.84],
+  [-3.3, 3.3, GROUND_Y, -0.06, -2.8, 2.8], [1.3, 1.8, 0.98, 1.6, -0.7, -0.2], [-1, -0.14, 0, 0.5, 0.18, 0.84],
 ];
 
 export function makeToys(scene: T.Scene, k: Kit, onCord: () => void): Toys {
@@ -170,8 +171,8 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void): Toys {
   const axis = new T.Vector3();
   function collide(b: Ball, bounce: number) {
     const p = b.o.position;
-    if (p.x < LEFT + b.r) { p.x = LEFT + b.r; b.v.x = Math.abs(b.v.x) * bounce; }
-    if (p.z < BACK + b.r) { p.z = BACK + b.r; b.v.z = Math.abs(b.v.z) * bounce; }
+    if (p.x < LEFT + b.r && p.z < FRONT) { p.x = LEFT + b.r; b.v.x = Math.abs(b.v.x) * bounce; }
+    if (p.z < BACK + b.r && p.x < RIGHT) { p.z = BACK + b.r; b.v.z = Math.abs(b.v.z) * bounce; }
     for (const [x0, x1, y0, y1, z0, z1] of SOLID) {
       near.set(clamp(p.x, x0, x1), clamp(p.y, y0, y1), clamp(p.z, z0, z1));
       const d = near.distanceTo(p);
@@ -188,7 +189,7 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void): Toys {
     // 停下來的球不再算物理，只計時
     if (b.idle > 0.6) {
       b.idle += dt;
-      if (b.idle > 8 && (p.z < 0 || p.y > 0.6)) { b.r = 0.15; drop(b, i); }
+      if (b.idle > (p.y < 0 ? 3 : 8) && (p.z < 0 || p.y > 0.6 || p.y < 0)) { b.r = 0.15; drop(b, i); }
       return;
     }
     b.v.y -= 9 * dt;
@@ -211,13 +212,21 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void): Toys {
       b.v.x *= slow;
       b.v.z *= slow;
     }
+    // 丟出房間外就落在院子裡，在草地上滾一下
+    if (!onFloor && p.y < GROUND_Y + b.r) {
+      p.y = GROUND_Y + b.r;
+      b.v.y = b.v.y < -0.9 ? -b.v.y * 0.35 : 0;
+      const drag = Math.exp(-1.8 * dt);
+      b.v.x *= drag;
+      b.v.z *= drag;
+    }
     axis.set(b.v.z, 0, -b.v.x);
     const turn = axis.length();
     if (turn > 0.01) b.o.quaternion.premultiply(spin.setFromAxisAngle(axis.divideScalar(turn), (turn * dt) / b.r));
     b.o.scale.setScalar(b.r);
     b.idle = b.v.lengthSq() < 0.01 ? b.idle + dt : 0;
-    // 滾出地板掉下去，或卡在看不到的地方太久，就從上面再掉一顆
-    if (p.y < -4 || (b.idle > 8 && (p.z < 0 || p.y > 0.6))) { b.r = 0.15; drop(b, i); }
+    // 滾到院子裡或卡在看不到的地方太久，就從上面再掉一顆
+    if (Math.hypot(p.x, p.z) > 14 || (b.idle > (p.y < 0 ? 3 : 8) && (p.z < 0 || p.y > 0.6 || p.y < 0))) { b.r = 0.15; drop(b, i); }
   }
 
   function clearSeason() {
@@ -231,10 +240,9 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void): Toys {
     seasonJunk.forEach((d) => d.dispose());
     seasonJunk = [];
   }
-  function setSeason(s: Season | null) {
+  function setSeason(s: Season) {
     clearSeason();
     season = s;
-    if (!s) return;
     const look = LOOKS[s];
     const wet = s === 'summer';
     // 地上的那一堆；夏天是一灘水

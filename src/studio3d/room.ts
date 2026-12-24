@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { taiwanTime } from '../lib/season';
 import type { StopKey } from './content';
 import { Kit, compact, rect, text } from './kit';
 
@@ -535,7 +536,7 @@ export function buildRoom(k: Kit, logo: T.Texture, office: T.Texture): Room {
   k.mesh(new T.CylinderGeometry(0.17, 0.3, 0.34, 40, 1, true), shade, 0, 1.85, 0, lamp);
   soft(2.85, 0.45, 0.7, 0.7);
 
-  // ---- 牆上的小東西：時鐘走真的時間、層板與書
+  // ---- 牆上的小東西：時鐘走台灣時間、層板與書
   const clock = k.group(scene, -0.5, 2.9, B + 0.04);
   k.cyl(clock, 0.2, 0.2, 0.05, '#45425f', 0, 0, 0, 40).rotation.x = Math.PI / 2;
   clock.children[0].position.y = 0;
@@ -570,11 +571,10 @@ export function buildRoom(k: Kit, logo: T.Texture, office: T.Texture): Room {
       dots.forEach((o, i) => { o.position.y = 0.28 + Math.max(0, Math.sin(t * 3 - i * 0.7)) * 0.06; });
       sheet.position.z = Math.min(0, ((t * 0.25) % 2) - 0.3) * 0.7;
       dayView.map!.offset.x = t * 0.006;
-      const now = new Date();
-      const m = now.getMinutes() + now.getSeconds() / 60;
-      secs.rotation.z = (-now.getSeconds() / 60) * Math.PI * 2;
-      mins.rotation.z = (-m / 60) * Math.PI * 2;
-      hours.rotation.z = (-(now.getHours() + m / 60) / 12) * Math.PI * 2;
+      const now = taiwanTime();
+      secs.rotation.z = (-now.seconds / 60) * Math.PI * 2;
+      mins.rotation.z = -(now.hours % 1) * Math.PI * 2;
+      hours.rotation.z = (-now.hours / 12) * Math.PI * 2;
     },
     setSky(color) {
       skyDay.set(color);
