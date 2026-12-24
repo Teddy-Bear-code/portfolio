@@ -28,7 +28,6 @@ export default function StudioPage() {
   const [resume, setResume] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
-  const nudge = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLElement>(null);
@@ -70,7 +69,6 @@ export default function StudioPage() {
         lang: firstLang.current,
         season: firstSeason.current,
         bubble: bubble.current!,
-        nudge: nudge.current!,
         onProgress: setProgress,
         onReady: () => setState('ready'),
         onError: failed,
@@ -126,9 +124,6 @@ export default function StudioPage() {
       <canvas ref={canvas} role="img" aria-label={t.scene} />
       <div ref={bubble} className="say" data-on="" aria-hidden="true">
         {(['bear', 'frog', 'seal'] as const).map((h) => <span key={h} data-of={h}>{t.bubbles[h]}</span>)}
-      </div>
-      <div ref={nudge} className="nudge" data-on="" aria-hidden="true">
-        {(['cord', 'ball'] as const).map((k) => <span key={k} data-of={k}>{t.toys[k]}</span>)}
       </div>
       {import.meta.env.VITE_SEASON_PREVIEW && <SeasonPreview season={season} onPick={setSeason} />}
       {hover && !stop && <div className="tip" style={{ left: hover.x, top: hover.y }} aria-hidden="true">{all[hover.key].label}</div>}

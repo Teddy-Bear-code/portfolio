@@ -14,7 +14,7 @@ export interface Toys {
   grab: (key: ToyKey, p: Pointer, cam: T.Camera) => void;
   move: (p: Pointer, unit: number) => void;
   release: () => void;
-  /** 提示泡泡要跟著的位置 */
+  /** 玩具現在的位置 */
   spot: (key: ToyKey) => T.Vector3;
   setSeason: (s: Season | null) => void;
   update: (dt: number) => void;
@@ -36,7 +36,7 @@ const SOLID: [number, number, number, number, number, number][] = [
   [1.3, 1.8, 0.98, 1.6, -0.7, -0.2], [-1, -0.14, 0, 0.5, 0.18, 0.84],
 ];
 
-export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (key: ToyKey) => void): Toys {
+export function makeToys(scene: T.Scene, k: Kit, onCord: () => void): Toys {
 
   // ---- 立燈拉繩
   const anchor = new T.Vector3(2.78, 1.74, 0.575);
@@ -373,7 +373,6 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (ke
         if (!pull.moved || pull.y > 0.1) {
           if (!pull.moved) pull.vy = 2.2;
           onCord();
-          onUsed('cord');
         }
         pull.held = false;
       } else if (using === 'stamp') ink.hold = false;
@@ -381,7 +380,6 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (ke
         if (performance.now() - held.o.userData.time > 100) held.v.set(0, 0, 0); // 停住再放手就不丟
         held.v.addScaledVector(into, Math.max(0, held.v.y) * 0.55); // 往上甩等於往房間裡面丟
         held.v.clampLength(0, 6.5);
-        onUsed('ball');
         held = null;
       }
       using = null;
@@ -418,7 +416,6 @@ export function makeToys(scene: T.Scene, k: Kit, onCord: () => void, onUsed: (ke
           seal.visible = true;
           seal.rotation.z = Math.random() * 0.5 - 0.15;
           navigator.vibrate?.(25);
-          onUsed('stamp');
         }
       }
       const slide = clamp(ink.p / 0.7);
