@@ -2,9 +2,12 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import type { Lang, StopKey } from './content';
+import type { Season } from '../lib/season';
+import type { Lang, StopKey, ToyKey } from './content';
 import { Kit, clamp, ease } from './kit';
 import { LAMP_HIT, STOPS, buildRoom, type Room } from './room';
+import { LOOKS, makeSeason, type Season3D } from './season3d';
+import { makeToys, type Toys } from './toys';
 
 export type Hero = 'bear' | 'frog' | 'seal';
 type HitKey = StopKey | 'lamp';
@@ -12,6 +15,7 @@ export interface Insets { top: number; right: number; bottom: number }
 
 export interface StudioOptions {
   lang: Lang;
+  season: Season | null;
   /** 0 到 1 */
   onProgress: (p: number) => void;
   onReady: () => void;
@@ -29,6 +33,7 @@ export interface Studio {
   close: () => void;
   setLang: (lang: Lang) => void;
   setNight: (on: boolean) => void;
+  setSeason: (s: Season | null) => void;
   setInsets: (i: Insets) => void;
   /** 蓋上完整履歷時暫停，省電 */
   setPaused: (p: boolean) => void;
@@ -47,7 +52,7 @@ interface Actor {
 const HEROES: Hero[] = ['bear', 'frog', 'seal'];
 const TOTAL_BYTES = 3_306_000;
 const HOME = { at: [-0.05, 1.32, -0.25] as const, w: 8.3, h: 5, az: 0.62, el: 0.34 };
-const FONT_SAMPLE = '呱帳明天要扣工廠與管理職全端程師報價單新增改之前後辦公室';
+const FONT_SAMPLE = '呱帳明天要扣工廠與管理職全端程師報價單新增改之前後辦公室核准示範';
 
 const isHero = (k: string): k is Hero => (HEROES as string[]).includes(k);
 
@@ -70,7 +75,6 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   let dead = false;
   let paused = false;
   let current: StopKey | null = null;
-  const seen = new Set<StopKey>();
   let insets: Insets = { top: 90, right: 0, bottom: 90 };
   let shiftX = 0;
   let shiftY = 0;
@@ -82,9 +86,14 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   let nextTalk = 2.6;
   let turn = 0;
   let fly: { from: [T.Vector3, T.Spherical]; to: [T.Vector3, T.Spherical]; t: number; d: number } | null = null;
-  const pins: { key: StopKey; o: T.Sprite; y: number }[] = [];
   const hits: T.Mesh[] = [];
   const junk: { dispose: () => void }[] = [];
+  let toys: Toys | null = null;
+  let outside: Season3D | null = null;
+  let season = opt.season;
+  let toy: { key: ToyKey; id: number; unit: number } | null = null;
+  let lean = 0; // 跑不動時的省電等級，越高畫越少
+  let peek = 0; // 手機蓋章時鏡頭靠近桌子，剩幾秒退回
 
   // ---- 載入
   const got: Record<string, number> = {};
@@ -153,8 +162,9 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       a.root.rotation.y = ry;
       room.scene.add(a.root);
     }
-    addPins(room.scene);
     addHits(room.scene);
+    toys = makeToys(room.scene, kit, opt.onLamp);
+    dressSeason();
     size();
     const to = view(HOME.at, HOME.w, HOME.h, HOME.az, HOME.el);
     ctl.target.copy(to[0]);
@@ -168,49 +178,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     renderer.setAnimationLoop(loop);
   };
 
-  // ---- 圓點與點擊範圍
-  const pinTex = (done: boolean) => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 96;
-    const g = c.getContext('2d')!;
-    g.beginPath();
-    g.arc(48, 48, 31, 0, 7);
-    g.fillStyle = done ? '#fff' : '#45425f';
-    g.fill();
-    g.lineWidth = 8;
-    g.strokeStyle = done ? '#45425f' : '#fff';
-    g.stroke();
-    if (done) {
-      g.lineWidth = 9;
-      g.lineCap = g.lineJoin = 'round';
-      g.beginPath();
-      g.moveTo(35, 49);
-      g.lineTo(45, 59);
-      g.lineTo(62, 39);
-      g.stroke();
-    } else {
-      g.fillStyle = '#f0c47c';
-      g.beginPath();
-      g.arc(48, 48, 11, 0, 7);
-      g.fill();
-    }
-    const t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace;
-    const m = new T.SpriteMaterial({ map: t, depthTest: false, sizeAttenuation: false });
-    junk.push(t, m);
-    return m;
-  };
-  const freshPin = pinTex(false);
-  const seenPin = pinTex(true);
-  function addPins(scene: T.Scene) {
-    for (const [key, s] of Object.entries(STOPS) as [StopKey, (typeof STOPS)[StopKey]][]) {
-      const o = new T.Sprite(freshPin);
-      o.position.set(...s.pin);
-      o.renderOrder = 20;
-      scene.add(o);
-      pins.push({ key, o, y: s.pin[1] });
-    }
-  }
+  // ---- 點擊範圍
   function addHits(scene: T.Scene) {
     const ghost = new T.MeshBasicMaterial({ visible: false });
     const add = (key: HitKey, [w, h, d, x, y, z]: readonly [number, number, number, number, number, number]) => {
@@ -223,6 +191,21 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     };
     for (const [key, s] of Object.entries(STOPS) as [StopKey, (typeof STOPS)[StopKey]][]) add(key, s.hit);
     add('lamp', LAMP_HIT);
+  }
+
+  /** 換上目前的季節：天空、屋外飄的、牆頂積的、屋裡的小球 */
+  function dressSeason() {
+    if (!room || !toys) return;
+    outside?.dispose();
+    outside = null;
+    toys.setSeason(season);
+    room.setSky(season ? LOOKS[season].sky : '#cfe2f7');
+    if (season) {
+      outside = makeSeason(season, canvas.clientWidth < 700);
+      outside.setNight(night);
+      outside.setAmount(1 - lean * 0.4);
+      room.scene.add(outside.root);
+    }
   }
 
   // ---- 鏡頭
@@ -272,23 +255,80 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     const b = canvas.getBoundingClientRect();
     const x = e.clientX - b.left;
     const y = e.clientY - b.top;
-    // 圓點優先，而且範圍放大到手指好按
-    let best: StopKey | null = null;
-    let near = 24;
-    if (!current) {
-      const v = new T.Vector3();
-      for (const p of pins) {
-        v.copy(p.o.position).project(cam);
-        const d = Math.hypot(((v.x + 1) / 2) * b.width - x, ((1 - v.y) / 2) * b.height - y);
-        if (d < near) { near = d; best = p.key; }
-      }
-    }
-    if (best) return best;
     ray.setFromCamera(new T.Vector2((x / b.width) * 2 - 1, 1 - (y / b.height) * 2), cam);
-    return (ray.intersectObjects(hits, false)[0]?.object.userData.hot as HitKey) ?? null;
+    const hit = ray.intersectObjects(hits, false)[0]?.object;
+    if (hit) return hit.userData.hot as HitKey;
+    if (current || e.pointerType === 'mouse') return null;
+    // 手指沒點準時，找附近最近的物件
+    let best: HitKey | null = null;
+    let near = 26;
+    for (const o of hits) {
+      const s = screen(o.position);
+      const d = Math.hypot(s.x - x, s.y - y);
+      if (d < near) { near = d; best = o.userData.hot as HitKey; }
+    }
+    return best;
   };
+  // ---- 玩具：比轉動鏡頭優先，所以搶在 OrbitControls 前面收事件
+  const pointer = (e: PointerEvent) => {
+    const b = canvas.getBoundingClientRect();
+    const x = e.clientX - b.left;
+    const y = e.clientY - b.top;
+    ray.setFromCamera(new T.Vector2((x / b.width) * 2 - 1, 1 - (y / b.height) * 2), cam);
+    return { x, y, ray: ray.ray };
+  };
+  /** 世界座標換成畫面座標；unit 是那個距離下 1 公尺有幾個像素 */
+  const screen = (p: T.Vector3) => {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const unit = h / 2 / Math.tan((cam.fov * Math.PI) / 360) / Math.max(0.1, cam.position.distanceTo(p));
+    const q = p.clone().project(cam);
+    return { x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, unit };
+  };
+  const findToy = (e: PointerEvent) => {
+    if (!toys) return null;
+    const p = pointer(e);
+    const hit = toys.find(p, screen);
+    if (!hit) return null;
+    return { key: hit.key, p };
+  };
+  const toyDown = (e: PointerEvent) => {
+    if (toy) { e.stopImmediatePropagation(); return; }
+    if (!e.isPrimary || e.button) return;
+    const hit = findToy(e);
+    if (!hit || !toys) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    toy = { key: hit.key, id: e.pointerId, unit: screen(toys.spot(hit.key)).unit };
+    toys.grab(hit.key, hit.p, cam);
+    if (hit.key === 'stamp' && !current && canvas.clientWidth < 700) {
+      if (peek <= 0) flyTo(view([-0.5, 0.55, 0.5], 1.9, 1.9, 0.45, 0.5), 0.45);
+      peek = 3;
+    }
+    canvas.style.cursor = 'grabbing';
+    opt.onHover(null, 0, 0);
+  };
+  const toyMove = (e: PointerEvent) => {
+    if (!toy || e.pointerId !== toy.id) return;
+    e.stopImmediatePropagation();
+    toys?.move(pointer(e), toy.unit);
+  };
+  const toyUp = (e: PointerEvent) => {
+    if (!toy || e.pointerId !== toy.id) return;
+    e.stopImmediatePropagation();
+    toy = null;
+    toys?.release();
+    canvas.style.cursor = 'grab';
+  };
+  canvas.addEventListener('pointerdown', toyDown, true);
+  canvas.addEventListener('pointermove', toyMove, true);
+  canvas.addEventListener('pointerup', toyUp, true);
+  canvas.addEventListener('pointercancel', toyUp, true);
+
   let down: { x: number; y: number; t: number } | null = null;
   const onDown = (e: PointerEvent) => {
+    peek = 0;
     down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
     fly = null;
     opt.onHover(null, 0, 0);
@@ -305,6 +345,11 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse' || e.buttons || !room) return;
+    if (findToy(e)) {
+      canvas.style.cursor = 'grab';
+      opt.onHover(null, 0, 0);
+      return;
+    }
     const key = pick(e);
     canvas.style.cursor = key ? 'pointer' : 'grab';
     opt.onHover(key === 'lamp' ? null : key, e.clientX, e.clientY);
@@ -323,7 +368,8 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   let last = 0;
   let sum = 0;
   let count = 0;
-  let even = false;
+  let turnShadow = 0;
+  let sayWidth = 0;
   const v = new T.Vector3();
   function loop(ms: number) {
     const raw = (ms - last) / 1000;
@@ -333,10 +379,12 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     if (raw < 0.5) {
       sum += raw;
       if (++count === 50) {
-        if (sum / 50 > 0.026 && dpr > 1.1) {
-          dpr = Math.max(1.1, dpr * 0.82);
-          renderer.setPixelRatio(dpr);
-          size();
+        if (sum / 50 > 0.021) {
+          if (dpr > 1.1) {
+            dpr = Math.max(1.1, dpr * 0.82);
+            renderer.setPixelRatio(dpr);
+            size();
+          } else if (lean < 2) outside?.setAmount(1 - ++lean * 0.4); // 還是慢，就少飄一點
         }
         sum = count = 0;
       }
@@ -354,10 +402,14 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       a.mixer.update(dt);
     }
     rm.tick(clock);
+    outside?.update(dt);
+    toys?.update(dt);
+    if (peek > 0 && !toy && (peek -= dt) <= 0 && !current) goHome();
     if (Math.abs(nightTo - night) > 0.001) {
       night += (nightTo - night) * (1 - Math.exp(-dt * 5));
       if (Math.abs(nightTo - night) <= 0.001) night = nightTo;
       rm.setNight(night);
+      outside?.setNight(night);
     }
     if (bounce) {
       bounce.t += dt / 0.55;
@@ -365,11 +417,6 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       const k = Math.sin(t * Math.PI * 3) * (1 - t) * 0.09;
       bounce.o.scale.set(1 - k * 0.6, 1 + k, 1 - k * 0.6);
       if (t >= 1) bounce = null;
-    }
-    for (const p of pins) {
-      p.o.visible = !current;
-      p.o.scale.setScalar(0.025 * (seen.has(p.key) ? 0.82 : 1 + 0.09 * Math.sin(clock * 3 + p.y * 9)));
-      p.o.position.y = p.y + 0.025 * Math.sin(clock * 2 + p.y * 7);
     }
     if (fly) {
       fly.t = Math.min(1, fly.t + dt / fly.d);
@@ -389,8 +436,8 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     shiftY += ((insets.bottom - insets.top) / 2 - shiftY) * k;
     cam.setViewOffset(w, h, shiftX, shiftY, w, h);
     speak(dt, w, h);
-    even = !even;
-    if (even) renderer.shadowMap.needsUpdate = true;
+    // 影子每 3 格更新一次；有東西在動才加快
+    if (++turnShadow >= (toy ? 1 : 3)) { turnShadow = 0; renderer.shadowMap.needsUpdate = true; }
     renderer.render(rm.scene, cam);
   }
   function speak(dt: number, w: number, h: number) {
@@ -404,14 +451,18 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     }
     const el = opt.bubble;
     // 手機看全景時房間很小，泡泡會蓋住熊的臉，拉近才出現
-    if (!talk || (!current && w < 600)) { el.dataset.on = ''; return; }
+    if (!talk || (!current && w < 600)) {
+      if (el.dataset.on) el.dataset.on = '';
+      return;
+    }
     const a = actors[talk.who];
     v.copy(a.root.position);
     v.y += room!.spots[talk.who][0] + (current ? 0.04 : 0.36);
     v.project(cam);
-    el.dataset.who = talk.who;
-    el.dataset.on = 'yes';
-    const x = clamp(((v.x + 1) / 2) * w - 22, 12, Math.max(12, w - insets.right - el.offsetWidth - 12));
+    // 寬度換人說話時才量，每格都量會拖慢畫面
+    if (el.dataset.who !== talk.who || !sayWidth) { el.dataset.who = talk.who; sayWidth = el.offsetWidth; }
+    if (el.dataset.on !== 'yes') el.dataset.on = 'yes';
+    const x = clamp(((v.x + 1) / 2) * w - 22, 12, Math.max(12, w - insets.right - sayWidth - 12));
     const y = Math.max(((1 - v.y) / 2) * h, insets.top + 40);
     el.style.transform = `translate(${x}px,${y}px) translateY(-100%)`;
   }
@@ -421,8 +472,6 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   return {
     open(key) {
       current = key;
-      seen.add(key);
-      pins.find((p) => p.key === key)!.o.material = seenPin;
       if (talk && talk.who !== key) talk = null;
       if (!room) return;
       if (isHero(key)) play(key);
@@ -433,8 +482,13 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       goStop(key);
     },
     close() { current = null; if (room) goHome(); },
-    setLang(lang) { kit.setLang(lang); },
+    setLang(lang) { kit.setLang(lang); sayWidth = 0; },
     setNight(on) { nightTo = on ? 1 : 0; },
+    setSeason(s) {
+      if (s === season) return;
+      season = s;
+      dressSeason();
+    },
     setInsets(i) {
       if (i.top === insets.top && i.right === insets.right && i.bottom === insets.bottom) return;
       insets = i;
@@ -448,12 +502,18 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       renderer.setAnimationLoop(null);
       ro.disconnect();
       ctl.dispose();
+      canvas.removeEventListener('pointerdown', toyDown, true);
+      canvas.removeEventListener('pointermove', toyMove, true);
+      canvas.removeEventListener('pointerup', toyUp, true);
+      canvas.removeEventListener('pointercancel', toyUp, true);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('pointercancel', onCancel);
       canvas.removeEventListener('webglcontextlost', onLost);
+      outside?.dispose();
+      toys?.dispose();
       room?.scene.traverse((o) => {
         if (!(o instanceof T.Mesh)) return;
         o.geometry.dispose();

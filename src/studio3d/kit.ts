@@ -63,6 +63,13 @@ export class Kit {
   picture(w: number, h: number, draw: Draw, roughness = 0.7) {
     return new T.MeshStandardMaterial({ map: this.texture(w, h, draw), roughness });
   }
+  /** 只重畫一張，內容有變時用 */
+  redraw(tex: T.CanvasTexture) {
+    const p = this.pictures.find((x) => x.tex === tex);
+    if (!p) return;
+    p.draw(p.canvas.getContext('2d')!, p.canvas.width, p.canvas.height, this.lang);
+    tex.needsUpdate = true;
+  }
   /** 換語言時重畫牆上和螢幕上的字 */
   setLang(lang: Lang) {
     this.lang = lang;
@@ -75,7 +82,21 @@ export class Kit {
   }
 }
 
-/** 把同材質的靜態零件合併成一個，手機少畫很多次 */
+/** 純色零件共用的材質，顏色改記在頂點上，不同顏色也能合併成一個 */
+const painted = new Map<number, T.MeshStandardMaterial>();
+const paintedMat = (roughness: number) => {
+  let m = painted.get(roughness);
+  if (!m) { m = new T.MeshStandardMaterial({ vertexColors: true, roughness }); painted.set(roughness, m); }
+  return m;
+};
+const ROUGH = [0.35, 0.55, 0.75, 0.95];
+/** 只有顏色和粗糙度的材質回傳合併用的粗糙度，有貼圖、會發光或透明的回傳 null */
+const plain = (m: T.Material) => {
+  if (!(m instanceof T.MeshStandardMaterial) || m.map || m.emissiveMap || m.transparent || m.metalness || m.side !== T.FrontSide || m.emissive.getHex()) return null;
+  return ROUGH.reduce((a, b) => (Math.abs(b - m.roughness) < Math.abs(a - m.roughness) ? b : a));
+};
+
+/** 把靜態零件盡量合併，手機少畫很多次 */
 export function compact(root: T.Object3D) {
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert();
@@ -83,7 +104,7 @@ export function compact(root: T.Object3D) {
   const visit = (o: T.Object3D) => {
     if (o !== root && o.userData.live) return;
     if (o instanceof T.Mesh && !o.userData.hot && !Array.isArray(o.material)) {
-      const key = `${o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
+      const key = `${plain(o.material) ?? o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
       by.set(key, [...(by.get(key) ?? []), o]);
     }
     o.children.forEach(visit);
@@ -91,16 +112,24 @@ export function compact(root: T.Object3D) {
   visit(root);
   for (const list of by.values()) {
     if (list.length < 2) continue;
+    const rough = plain(list[0].material as T.Material);
     const geos = list.map((m) => {
       const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
       for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
       g.clearGroups();
+      if (rough !== null) {
+        const { r, g: green, b } = (m.material as T.MeshStandardMaterial).color;
+        const n = g.attributes.position.count;
+        const c = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) c.set([r, green, b], i * 3);
+        g.setAttribute('color', new T.BufferAttribute(c, 3));
+      }
       return g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, m.matrixWorld));
     });
     const merged = mergeGeometries(geos);
     geos.forEach((g) => g.dispose());
     if (!merged) continue;
-    const o = new T.Mesh(merged, list[0].material);
+    const o = new T.Mesh(merged, rough === null ? list[0].material : paintedMat(rough));
     o.castShadow = list[0].castShadow;
     o.receiveShadow = list[0].receiveShadow;
     root.add(o);

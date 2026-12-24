@@ -1,0 +1,20 @@
+/* 首屏四季效果（sn-）。3D 版的四季在 studio3d/season3d.ts */
+
+/* 四季天空：顏色跟著季節變，最下面都接回頁面底色 */
+.pg .sky.spring{background:linear-gradient(180deg,#F8D3DD 0%,#FCEBEF 62%,#F7FAFE 100%)}
+.pg .sky.summer{background:linear-gradient(180deg,#8FCDF2 0%,#CDE9FA 62%,#F7FAFE 100%)}
+.pg .sky.autumn{background:linear-gradient(180deg,#F7CFA8 0%,#FCE9D2 62%,#F7FAFE 100%)}
+.pg .sky.winter{background:linear-gradient(180deg,#A9C6E8 0%,#CBDDF1 62%,#F7FAFE 100%)}
+.pg .sn-back,.pg .sn-front{position:absolute;left:0;top:0;pointer-events:none}
+/* 天空往上補滿導覽列後面，有顏色的季節才不會露出一條白邊；內容位置不變 */
+.pg section.sky{margin-top:-96px;padding-top:96px}.pg .sky>.cloud{margin-top:20px}
+.pg .sn-back{z-index:0}.pg .sn-front{z-index:2}
+.pg .sn-ball{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;z-index:3;cursor:grab;touch-action:none;transform:translate(-99px,-99px)}
+.pg .sn-ball:active{cursor:grabbing}
+
+
+/* 只有試玩版會出現的季節按鈕 */
+.sn-pick{position:fixed;left:14px;bottom:14px;z-index:30;display:flex;gap:4px;padding:5px;border-radius:999px;background:#2E2B42}
+.sn-pick.sn-pick button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:#FDF3E4;font:500 16px 'Noto Sans TC',sans-serif;cursor:pointer}
+.sn-pick output{align-self:center;min-width:62px;padding-right:12px;color:#FDF3E4;font:14px 'JetBrains Mono',monospace;text-align:right}
+.sn-pick.sn-pick [aria-pressed=true]{background:#E8B860;color:#2E2B42}

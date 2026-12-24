@@ -87,3 +87,5 @@ html.in-studio,html.in-studio body{overflow:hidden;overscroll-behavior:none;back
 @media(max-width:380px){.st .brand span{display:none}.st .dock button:not(.round){padding:0 15px}}
 @media(max-width:400px){.st:lang(en) .dock button:not(.round){padding:0 14px;font-size:15px}}
 @media(max-height:480px){.st .hint{display:none}}
+/* 試玩版的季節按鈕不要蓋住下面的按鈕 */
+.st .sn-pick{top:122px;bottom:auto}
