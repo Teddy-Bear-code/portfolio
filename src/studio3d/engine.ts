@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Season } from '../lib/season';
 import type { Lang, StopKey, ToyKey } from './content';
+import { makeGround, type Ground } from './ground';
 import { Kit, clamp, ease } from './kit';
 import { LAMP_HIT, STOPS, buildRoom, type Room } from './room';
 import { LOOKS, makeSeason, type Season3D } from './season3d';
@@ -15,7 +16,8 @@ export interface Insets { top: number; right: number; bottom: number }
 
 export interface StudioOptions {
   lang: Lang;
-  season: Season | null;
+  season: Season;
+  night: boolean;
   /** 0 到 1 */
   onProgress: (p: number) => void;
   onReady: () => void;
@@ -33,7 +35,7 @@ export interface Studio {
   close: () => void;
   setLang: (lang: Lang) => void;
   setNight: (on: boolean) => void;
-  setSeason: (s: Season | null) => void;
+  setSeason: (s: Season) => void;
   setInsets: (i: Insets) => void;
   /** 蓋上完整履歷時暫停，省電 */
   setPaused: (p: boolean) => void;
@@ -51,7 +53,7 @@ interface Actor {
 
 const HEROES: Hero[] = ['bear', 'frog', 'seal'];
 const TOTAL_BYTES = 3_306_000;
-const HOME = { at: [-0.05, 1.32, -0.25] as const, w: 8.3, h: 5, az: 0.62, el: 0.34 };
+const HOME = { at: [-0.05, 1.32, -0.25] as const, w: 8.3, h: 5.75, az: 0.62, el: 0.34 };
 const FONT_SAMPLE = '呱帳明天要扣工廠與管理職全端程師報價單新增改之前後辦公室核准示範';
 
 const isHero = (k: string): k is Hero => (HEROES as string[]).includes(k);
@@ -78,8 +80,8 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   let insets: Insets = { top: 90, right: 0, bottom: 90 };
   let shiftX = 0;
   let shiftY = 0;
-  let night = 0;
-  let nightTo = 0;
+  let night = opt.night ? 1 : 0;
+  let nightTo = night;
   let clock = 0;
   let bounce: { o: T.Object3D; t: number } | null = null;
   let talk: { who: Hero; left: number } | null = null;
@@ -90,6 +92,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
   const junk: { dispose: () => void }[] = [];
   let toys: Toys | null = null;
   let outside: Season3D | null = null;
+  let ground: Ground | null = null;
   let season = opt.season;
   let toy: { key: ToyKey; id: number; unit: number } | null = null;
   let lean = 0; // 跑不動時的省電等級，越高畫越少
@@ -164,6 +167,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     }
     addHits(room.scene);
     toys = makeToys(room.scene, kit, opt.onLamp);
+    room.setNight(night);
     dressSeason();
     size();
     const to = view(HOME.at, HOME.w, HOME.h, HOME.az, HOME.el);
@@ -193,19 +197,20 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     add('lamp', LAMP_HIT);
   }
 
-  /** 換上目前的季節：天空、屋外飄的、牆頂積的、屋裡的小球 */
+  /** 換上目前的季節：天空、院子、屋外飄的、牆頂積的、屋裡的小球 */
   function dressSeason() {
     if (!room || !toys) return;
     outside?.dispose();
-    outside = null;
+    ground?.dispose();
     toys.setSeason(season);
-    room.setSky(season ? LOOKS[season].sky : '#cfe2f7');
-    if (season) {
-      outside = makeSeason(season, canvas.clientWidth < 700);
-      outside.setNight(night);
-      outside.setAmount(1 - lean * 0.4);
-      room.scene.add(outside.root);
-    }
+    room.setSky(LOOKS[season].sky);
+    const small = canvas.clientWidth < 700;
+    outside = makeSeason(season, small);
+    outside.setAmount(1 - lean * 0.4);
+    ground = makeGround(kit, season, small);
+    outside.setNight(night);
+    ground.setNight(night);
+    room.scene.add(outside.root, ground.root);
   }
 
   // ---- 鏡頭
@@ -403,6 +408,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
     }
     rm.tick(clock);
     outside?.update(dt);
+    ground?.update(dt);
     toys?.update(dt);
     if (peek > 0 && !toy && (peek -= dt) <= 0 && !current) goHome();
     if (Math.abs(nightTo - night) > 0.001) {
@@ -410,6 +416,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       if (Math.abs(nightTo - night) <= 0.001) night = nightTo;
       rm.setNight(night);
       outside?.setNight(night);
+      ground?.setNight(night);
     }
     if (bounce) {
       bounce.t += dt / 0.55;
@@ -513,6 +520,7 @@ export function createStudio(canvas: HTMLCanvasElement, opt: StudioOptions): Stu
       canvas.removeEventListener('pointercancel', onCancel);
       canvas.removeEventListener('webglcontextlost', onLost);
       outside?.dispose();
+      ground?.dispose();
       toys?.dispose();
       room?.scene.traverse((o) => {
         if (!(o instanceof T.Mesh)) return;

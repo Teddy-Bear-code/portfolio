@@ -28,7 +28,7 @@ export function flakeShape(season: Season): T.BufferGeometry {
   return new T.ShapeGeometry(s, 6);
 }
 export const flakeMat = (season: Season) =>
-  season === 'summer' ? new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.6 }) : new T.MeshLambertMaterial({ side: T.DoubleSide });
+  season === 'summer' ? new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.6 }) : new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 1 });
 
 export function paint(mesh: T.InstancedMesh, colors: string[]) {
   const c = new T.Color();
@@ -50,7 +50,7 @@ function ridgeShape(length: number, height: number, seed: number) {
   return g;
 }
 
-const FALL = 10; // 從 y = 7 落到 -3，再從上面重來
+const FALL = 7.4; // 從 y = 7 落到院子地面，再從上面重來
 const VERTEX = `
 attribute vec4 seed; attribute vec3 tint;
 uniform float time, size, sway, flutter; varying vec3 vTint;
@@ -59,7 +59,7 @@ void main() {
   vec3 p = position * size;
   float a = time + seed.w * 7.0;
   if (flutter > 0.0) { p.yz = turn(a * 1.3) * p.yz; p.xz = turn(a * 0.9) * p.xz; }
-  p += vec3(seed.x + sin(time * 0.9 + seed.w * 6.28) * sway, 7.0 - mod(time * seed.z + seed.w * ${FALL}.0, ${FALL}.0), seed.y + cos(time * 0.7 + seed.w * 6.28) * sway * 0.6);
+  p += vec3(seed.x + sin(time * 0.9 + seed.w * 6.28) * sway, 7.0 - mod(time * seed.z + seed.w * ${FALL}, ${FALL}), seed.y + cos(time * 0.7 + seed.w * 6.28) * sway * 0.6);
   vTint = tint;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
@@ -153,7 +153,7 @@ export function makeSeason(season: Season, small: boolean): Season3D {
 
   let t = Math.random() * 60;
   let since = 0;
-  const moon = new T.Color('#8d97d8');
+  const moon = new T.Color('#c6cbee');
   return {
     root,
     update(dt) {
