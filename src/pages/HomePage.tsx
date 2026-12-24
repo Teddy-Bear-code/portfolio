@@ -1,9 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { AppleLogo } from '../components/AppleLogo';
 import { ArmoredBearScene } from '../components/ArmoredBearScene';
+import { SeasonPreview } from '../components/SeasonPreview';
+import { SeasonSky } from '../components/SeasonSky';
 import { ViewSwitch } from '../components/ViewSwitch';
 import { Link } from '../lib/Link';
 import { applyDocumentMeta } from '../lib/documentMeta';
+import { currentSeason, type Season } from '../lib/season';
 import { useLang, type Lang } from '../lib/useLang';
 import './home.css';
 
@@ -118,6 +121,7 @@ function Typewriter({ lang }: { lang: Lang }) {
 
 export function HomePage() {
   const [lang, toggleLang] = useLang();
+  const [season, setSeason] = useState<Season | null>(() => currentSeason());
 
   useEffect(() => {
     applyDocumentMeta('/');
@@ -165,10 +169,12 @@ export function HomePage() {
       </div>
       </header>
 
-      <section className="sky" id="top">
+      <section className={`sky ${season ?? ''}`} id="top">
       <div className="cloud drift" style={{ width: '180px', height: '44px', left: '4%', top: '84px' }}></div>
       <div className="cloud drift" style={{ width: '120px', height: '30px', left: '40%', top: '110px', opacity: '.6', animationDuration: '80s' }}></div>
       <div className="cloud drift" style={{ width: '220px', height: '52px', right: '4%', top: '210px', opacity: '.7', animationDuration: '70s' }}></div>
+      {season && <SeasonSky key={season} season={season} ledge="sql" floor="stats" />}
+      {import.meta.env.VITE_SEASON_PREVIEW && <SeasonPreview season={season} onPick={setSeason} />}
       <div className="wrap hero">
       <div>
       <Typewriter key={lang} lang={lang} />
@@ -179,7 +185,7 @@ export function HomePage() {
       </div>
 
       <div style={{ position: 'relative', minHeight: '460px', paddingTop: '96px' }}>
-      <div className="pop" style={{ position: 'absolute', left: '0', top: '0', zIndex: '2', padding: '14px 18px', borderRadius: '18px', background: '#FFFFFF', boxShadow: '0 18px 30px -18px rgba(69,66,95,.45)', font: '13px/1.9 \'JetBrains Mono\',monospace', color: '#45425F' }}>
+      <div className="pop" id="sql" style={{ position: 'absolute', left: '0', top: '0', zIndex: '2', padding: '14px 18px', borderRadius: '18px', background: '#FFFFFF', boxShadow: '0 18px 30px -18px rgba(69,66,95,.45)', font: '13px/1.9 \'JetBrains Mono\',monospace', color: '#45425F' }}>
       <span className="type">SELECT * FROM ideas</span><br />
       <span className="type t2">WHERE useful = true;</span><br />
       <span className="type t3" style={{ color: '#3F7A55' }}>-- 3 rows, 12ms</span>
@@ -190,7 +196,7 @@ export function HomePage() {
       </div>
 
       <div className="wrap" style={{ paddingBottom: '56px' }}>
-      <div className="stats">
+      <div className="stats" id="stats">
       <div><p className="big"><span className="cnt t10f0"></span><small><span className="zh">個作品</span><span className="en">projects</span></small></p><p className="cap"><span className="zh">App、ERP、官網、開源工具都有</span><span className="en">Apps, ERP systems, websites and open source</span></p></div>
       <div><p className="big"><span className="cnt t110f513"></span><small>ms</small></p><p className="cap"><span className="zh">大型報價單每打一個字的等待，原本 513ms</span><span className="en">Wait per keystroke on a big quote sheet, down from 513 ms</span></p></div>
       <div><p className="big"><span className="cnt t96f51"></span><small>%</small></p><p className="cap"><span className="zh">AI 寫程式守規矩的比例，306 次實測</span><span className="en">How often AI followed the rules, across 306 test runs</span></p></div>

@@ -63,6 +63,13 @@ export class Kit {
   picture(w: number, h: number, draw: Draw, roughness = 0.7) {
     return new T.MeshStandardMaterial({ map: this.texture(w, h, draw), roughness });
   }
+  /** 只重畫一張，內容有變時用 */
+  redraw(tex: T.CanvasTexture) {
+    const p = this.pictures.find((x) => x.tex === tex);
+    if (!p) return;
+    p.draw(p.canvas.getContext('2d')!, p.canvas.width, p.canvas.height, this.lang);
+    tex.needsUpdate = true;
+  }
   /** 換語言時重畫牆上和螢幕上的字 */
   setLang(lang: Lang) {
     this.lang = lang;

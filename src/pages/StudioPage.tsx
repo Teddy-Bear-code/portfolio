@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { SeasonPreview } from '../components/SeasonPreview';
 import { ViewSwitch } from '../components/ViewSwitch';
 import { Link } from '../lib/Link';
 import { applyDocumentMeta } from '../lib/documentMeta';
+import { currentSeason, type Season } from '../lib/season';
 import { useLang } from '../lib/useLang';
 import { EntryView } from '../studio3d/EntryView';
 import { CONTENT, TOUR, UI, WORKS, type StopKey } from '../studio3d/content';
@@ -20,11 +22,13 @@ export default function StudioPage() {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [progress, setProgress] = useState(0);
   const [night, setNight] = useState(false);
+  const [season, setSeason] = useState<Season | null>(() => currentSeason());
   const [touched, setTouched] = useState(false);
   const [hover, setHover] = useState<{ key: StopKey; x: number; y: number } | null>(null);
   const [resume, setResume] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
+  const nudge = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLElement>(null);
@@ -32,6 +36,7 @@ export default function StudioPage() {
   const dialog = useRef<HTMLDialogElement>(null);
   const studio = useRef<Studio | null>(null);
   const firstLang = useRef(lang);
+  const firstSeason = useRef(season);
   // 卡片收起時的淡出動畫期間，內容要留著
   const [shown, setShown] = useState<StopKey>('bear');
   const t = UI[lang];
@@ -63,7 +68,9 @@ export default function StudioPage() {
     try {
       s = createStudio(canvas.current!, {
         lang: firstLang.current,
+        season: firstSeason.current,
         bubble: bubble.current!,
+        nudge: nudge.current!,
         onProgress: setProgress,
         onReady: () => setState('ready'),
         onError: failed,
@@ -85,6 +92,7 @@ export default function StudioPage() {
 
   useEffect(() => studio.current?.setLang(lang), [lang]);
   useEffect(() => studio.current?.setNight(night), [night]);
+  useEffect(() => studio.current?.setSeason(season), [season]);
   useEffect(() => studio.current?.setPaused(resume), [resume]);
 
   // 告訴鏡頭哪些地方被介面蓋住，讓主角留在看得到的範圍中央
@@ -119,6 +127,10 @@ export default function StudioPage() {
       <div ref={bubble} className="say" data-on="" aria-hidden="true">
         {(['bear', 'frog', 'seal'] as const).map((h) => <span key={h} data-of={h}>{t.bubbles[h]}</span>)}
       </div>
+      <div ref={nudge} className="nudge" data-on="" aria-hidden="true">
+        {(['cord', 'stamp', 'ball'] as const).map((k) => <span key={k} data-of={k}>{t.toys[k]}</span>)}
+      </div>
+      {import.meta.env.VITE_SEASON_PREVIEW && <SeasonPreview season={season} onPick={setSeason} />}
       {hover && !stop && <div className="tip" style={{ left: hover.x, top: hover.y }} aria-hidden="true">{all[hover.key].label}</div>}
 
       <header ref={top}>

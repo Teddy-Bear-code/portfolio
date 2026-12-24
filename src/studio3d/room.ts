@@ -69,6 +69,8 @@ export interface Room {
   tick: (t: number) => void;
   /** 0 白天，1 晚上 */
   setNight: (k: number) => void;
+  /** 白天的天空顏色，跟著季節換 */
+  setSky: (color: string) => void;
 }
 
 export function buildRoom(k: Kit, logo: T.Texture, office: T.Texture): Room {
@@ -554,6 +556,7 @@ export function buildRoom(k: Kit, logo: T.Texture, office: T.Texture): Room {
   for (const g of Object.values(items)) compact(g);
 
   const night = new T.Color();
+  let dark = 0;
   const room: Room = {
     scene,
     items,
@@ -575,7 +578,12 @@ export function buildRoom(k: Kit, logo: T.Texture, office: T.Texture): Room {
       mins.rotation.z = (-m / 60) * Math.PI * 2;
       hours.rotation.z = (-(now.getHours() + m / 60) / 12) * Math.PI * 2;
     },
+    setSky(color) {
+      skyDay.set(color);
+      bg.copy(skyDay).lerp(skyNight, dark);
+    },
     setNight(n) {
+      dark = n;
       bg.copy(skyDay).lerp(skyNight, n);
       hemi.intensity = 1.35 - 0.88 * n;
       hemi.color.copy(night.set('#ffffff')).lerp(new T.Color('#8f9be8'), n);
